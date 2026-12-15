@@ -13,4 +13,4 @@
 7. **100% 正放零重复实景**：每期用 `npm run fetch:media` 现搜现下 1080p 正放实景视频与配图（严禁 ping-pong 倒放），渲染前必看 `work/media-contact-sheet.jpg` 目检。
 8. **17 类抓耳实录音效 + 5 阶配乐**：按 `references/音效与混音手册.md` 编排 `audio.sfxEvents` 与 `audio.bgmStages`，运行 `npm run build:audio` 自动混音。
 9. **强制质检闭环**：渲染前必须依次通过 `npm run typecheck` → `npm run plan:check` → `npm run stills`（目检 `preview/`）→ `npm run render`（自动完成 `-14 LUFS / ≤ -1.0 dBFS` 广播级母带封装与 `ffprobe + ebur128` 验收）。
-10. **绝不写死他人品牌**：`src/episode.json` 中 `brand` 按用户账号填写；无自有 3D 角色时留空 `mascotSrc`，片尾自动呈现无角色杂志右栏。
+10. **无个人 ID 与无卡通形象纯杂志布局**：`src/episode.json` 中默认不写入个人账号 ID（`brand.name` 留空，仅填主题 `openingBadge` 与收尾 `tagline`）；`hostMagazineCard` 与 `ivoryMagazineOutro` 统一采用无卡通形象、双栏齐平的纯杂志编辑构图。

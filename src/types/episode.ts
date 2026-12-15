@@ -105,16 +105,12 @@ export interface ChapterNavItem {
 }
 
 export interface BrandProfile {
-  /** 账号名称（留空则隐藏署名，不写死任何个人品牌） */
-  name: string;
-  /** 一句话定位口号 */
-  tagline: string;
-  /** 顶部片头角标文字，例如 "深度拆解 · 2027 楼市信号" */
+  /** 可选栏目/专题名称（默认留空，不强制展示任何个人 ID） */
+  name?: string;
+  /** 一句话定位口号 / 片尾收尾金句 */
+  tagline?: string;
+  /** 顶部片头主题角标文字，例如 "深度拆解 · 2027 楼市信号" */
   openingBadge?: string;
-  /** 主持人/卡通角色透明 PNG（相对 public/，可选；留空则自动切换杂志文字版） */
-  mascotSrc?: string;
-  /** 角色名牌文字，例如 "极限小滕 · 房产科普" */
-  mascotBadge?: string;
 }
 
 export interface SceneBase {
@@ -258,14 +254,18 @@ export interface PrismForkRibbonsScene extends SceneBase {
   };
 }
 
-/** 06. 暖象牙杂志博主/主题出场名片（2–3.5 秒轻快衔接） */
+/** 06. 暖象牙杂志专题开篇卡（2–3.5 秒轻快衔接，纯杂志排版无卡通头像） */
 export interface HostMagazineCardScene extends SceneBase {
   module: 'hostMagazineCard';
   props: {
+    /** 专题主标题（可选，未填时回退至 brand.name 或 "本期深度拆解"） */
     name?: string;
+    /** 顶部右侧英文/期次眉标，例如 "SPECIAL REPORT · 本期拆解" */
+    eyebrow?: string;
+    /** 朱砂红定位胶囊，例如 "房产数据科普" */
     rolePill: string;
+    /** 副标题说明 */
     subtitle: string;
-    avatarSrc?: string;
     surface?: MaterialSurface;
   };
 }
@@ -541,7 +541,7 @@ export interface ThreeMaterialPillarsScene extends SceneBase {
   };
 }
 
-/** 20. 暖象牙杂志落版片尾（可选 3D 角色画框 + 预告卡 + 模拟鼠标点击交互） */
+/** 20. 暖象牙杂志落版片尾（双栏编辑排版：左栏预告与点击互动 + 右栏烟熏古铜杂志金句卡） */
 export interface IvoryMagazineOutroScene extends SceneBase {
   module: 'ivoryMagazineOutro';
   props: {
@@ -561,14 +561,23 @@ export interface IvoryMagazineOutroScene extends SceneBase {
       afterLabel: string;
       secondaryPill?: string;
     };
-    /** 若有 3D 角色透明抠图则填入相对 public/ 路径；留空自动渲染无角色杂志总结卡 */
-    mascotSrc?: string;
-    mascotBadge?: string;
-    /** 无角色时右侧显示的杂志金句卡 */
+    /** 底部收尾金句条（可选，未填时自动沿用 brand.tagline） */
+    closingNote?: string;
+    /** 右栏烟熏古铜杂志核心结论卡 */
+    summaryCard?: {
+      eyebrow: string;
+      quote: string;
+      sub: string;
+      points?: string[];
+      footerLabel?: string;
+    };
+    /** 兼容旧字段别名，等价于 summaryCard */
     fallbackRightCard?: {
       eyebrow: string;
       quote: string;
       sub: string;
+      points?: string[];
+      footerLabel?: string;
     };
   };
 }

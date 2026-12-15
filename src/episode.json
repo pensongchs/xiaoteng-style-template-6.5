@@ -6,7 +6,7 @@
   "totalFrames": 540,
   "isDemo": true,
   "brand": {
-    "name": "示例科普号",
+    "name": "",
     "tagline": "用常识看懂数据 · 帮你做理性判断",
     "openingBadge": "TEMPLATE 6.5 · 多材质实景科普引擎"
   },
@@ -79,7 +79,7 @@
         "heroSlam": {
           "at": 90,
           "kicker": "DEMO · 样式验证样片",
-          "title": "小滕风格模板6.5",
+          "title": "实景融合风模板 6.5",
           "accentWord": "6.5",
           "subPill": "单音频输入 · 自动对轨 · 广播级成片"
         }
@@ -173,22 +173,28 @@
           "clickAt": 486,
           "beforeLabel": "+ 关注 · 下期拆解不迷路",
           "afterLabel": "✓ 已关注 · 新动静马上拆解",
-          "secondaryPill": "支持替换为自有 3D 角色形象"
+          "secondaryPill": "点赞收藏 · 评论区聊聊你怎么看"
         },
-        "fallbackRightCard": {
+        "closingNote": "用常识看懂数据 · 帮你做理性判断",
+        "summaryCard": {
           "eyebrow": "TEMPLATE 6.5",
-          "quote": "告别千篇一律灰蓝框 用质感留住观众",
-          "sub": "暖象牙 · 古铜金 · 孔雀绿 · 朱砂红"
+          "quote": "告别千篇一律灰蓝框\n用质感留住观众",
+          "sub": "暖象牙 · 古铜金 · 孔雀绿 · 朱砂红",
+          "points": [
+            "五材质杂志视觉交替推进",
+            "前 1 分钟高频微节拍守门"
+          ],
+          "footerLabel": "EDITORIAL BRIEF"
         }
       }
     }
   ],
   "captions": [
     {"id": 1, "startFrame": 6, "endFrame": 88, "text": "五材质高级美学 每三秒一个快节奏节拍", "hl": ["五材质", "快节奏"]},
-    {"id": 2, "startFrame": 90, "endFrame": 148, "text": "小滕风格模板6.5 单音频即可一键成片", "hl": ["6.5", "一键成片"]},
+    {"id": 2, "startFrame": 90, "endFrame": 148, "text": "五材质模板6.5 单音频即可一键成片", "hl": ["6.5", "一键成片"]},
     {"id": 3, "startFrame": 152, "endFrame": 222, "text": "无框立体柱状图 直接悬浮在高清实景之上", "hl": ["无框立体柱状图"]},
     {"id": 4, "startFrame": 224, "endFrame": 298, "text": "反转数据配星辉音效 一眼看懂冰火分化", "hl": ["反转数据", "冰火分化"]},
     {"id": 5, "startFrame": 302, "endFrame": 418, "text": "暖象牙印刷质感图表 告别单调沉闷灰蓝框", "hl": ["暖象牙", "灰蓝框"]},
-    {"id": 6, "startFrame": 424, "endFrame": 534, "text": "支持自定义品牌片尾 马上开始你的第一期", "hl": ["自定义品牌片尾"]}
+    {"id": 6, "startFrame": 424, "endFrame": 534, "text": "杂志级双栏片尾 马上开始你的第一期", "hl": ["杂志级双栏片尾"]}
   ]
 }

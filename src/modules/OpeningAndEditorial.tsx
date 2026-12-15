@@ -1,5 +1,5 @@
 import React from 'react';
-import {Img, spring, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
+import {spring, useCurrentFrame, useVideoConfig} from 'remotion';
 import type {
   ArchiveDiffScene,
   BrandProfile,
@@ -582,12 +582,14 @@ export const RenderPrismForkRibbons: React.FC<{scene: PrismForkRibbonsScene}> = 
   );
 };
 
-/** 06. 暖象牙杂志博主/主持人出场名片 */
+/** 06. 暖象牙杂志专题开篇卡（无卡通头像纯编辑排版） */
 export const RenderHostMagazineCard: React.FC<{scene: HostMagazineCardScene; brand: BrandProfile}> = ({scene, brand}) => {
   const frame = useCurrentFrame();
   const {startFrame, endFrame, props} = scene;
-  const hostName = props.name || brand.name || '深度拆解';
-  const avatarSrc = props.avatarSrc ?? brand.mascotSrc;
+  const surface = props.surface ?? 'ivory';
+  const mat = MATERIAL_STYLES[surface];
+  const headline = props.name || brand.name || '本期深度拆解';
+  const eyebrow = props.eyebrow ?? 'SPECIAL REPORT · 本期专题';
 
   return (
     <SceneTransitionRig startFrame={startFrame} endFrame={endFrame} inTransition={scene.inTransition} outTransition={scene.outTransition} impacts={scene.impacts}>
@@ -596,73 +598,72 @@ export const RenderHostMagazineCard: React.FC<{scene: HostMagazineCardScene; bra
         frame={frame}
         at={startFrame + 3}
         outAt={endFrame - 10}
-        surface={props.surface ?? 'ivory'}
+        surface={surface}
         style={{
           position: 'absolute',
           left: '50%',
           top: '50%',
-          transform: 'translate(-50%, -54%)',
-          padding: '32px 54px',
+          transform: 'translate(-50%, -52%)',
+          minWidth: 940,
+          maxWidth: 1280,
+          padding: '44px 58px 44px 52px',
           display: 'flex',
-          alignItems: 'center',
+          alignItems: 'stretch',
           gap: 34,
           zIndex: 38,
         }}
       >
-        {avatarSrc ? (
-          <div
-            style={{
-              width: 124,
-              height: 124,
-              borderRadius: '50%',
-              background: 'linear-gradient(155deg, #FBF8F1, #E8DFCE)',
-              border: '3px solid #C99A44',
-              overflow: 'hidden',
-              flexShrink: 0,
-              display: 'flex',
-              alignItems: 'flex-end',
-              justifyContent: 'center',
-            }}
-          >
-            <Img src={staticFile(avatarSrc)} style={{width: '108%', height: '108%', objectFit: 'cover', objectPosition: 'center top'}} />
-          </div>
-        ) : (
-          <div
-            style={{
-              width: 108,
-              height: 108,
-              borderRadius: '50%',
-              background: 'linear-gradient(145deg, #2C2118, #141210)',
-              border: '3px solid #C99A44',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              fontFamily: FONT_SERIF,
-              fontSize: 48,
-              color: PALETTE.goldBright,
-              flexShrink: 0,
-            }}
-          >
-            {hostName.slice(0, 1)}
-          </div>
-        )}
-        <div>
-          <div style={{display: 'flex', alignItems: 'center', gap: 16}}>
-            <span style={{fontFamily: FONT_SERIF, fontSize: 56, color: PALETTE.ink}}>{hostName}</span>
+        {/* Left Champagne-Gold & Vermilion Editorial Spine */}
+        <div
+          style={{
+            width: 8,
+            borderRadius: 999,
+            background: 'linear-gradient(180deg, #D14334 0%, #C99A44 62%, rgba(201,154,68,0.28) 100%)',
+            flexShrink: 0,
+          }}
+        />
+        <div style={{flex: 1, display: 'flex', flexDirection: 'column', gap: 16}}>
+          <div style={{display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 24}}>
             <span
               style={{
-                padding: '6px 18px',
+                padding: '7px 20px',
                 borderRadius: 999,
                 background: PALETTE.vermilion,
                 fontFamily: FONT_BLACK,
                 fontSize: 22,
                 color: PALETTE.white,
+                letterSpacing: '0.04em',
+                whiteSpace: 'nowrap',
               }}
             >
               {props.rolePill}
             </span>
+            <span
+              style={{
+                fontFamily: FONT_SANS,
+                fontWeight: 700,
+                fontSize: 21,
+                letterSpacing: '0.12em',
+                color: mat.isLight ? PALETTE.goldDeep : PALETTE.goldBright,
+                whiteSpace: 'nowrap',
+              }}
+            >
+              {eyebrow}
+            </span>
           </div>
-          <div style={{fontFamily: FONT_SANS, fontWeight: 700, fontSize: 28, color: PALETTE.goldDeep, marginTop: 8}}>
+          <div style={{fontFamily: FONT_SERIF, fontSize: 58, lineHeight: 1.16, color: mat.textMain, letterSpacing: '0.02em'}}>
+            {headline}
+          </div>
+          <div
+            style={{
+              width: '100%',
+              height: 1.5,
+              background: mat.isLight
+                ? 'linear-gradient(90deg, rgba(196,154,68,0.68), rgba(196,154,68,0.10))'
+                : 'linear-gradient(90deg, rgba(248,212,134,0.52), rgba(248,212,134,0.08))',
+            }}
+          />
+          <div style={{fontFamily: FONT_SANS, fontWeight: 700, fontSize: 29, lineHeight: 1.36, color: mat.isLight ? PALETTE.inkSoft : mat.textSub}}>
             {props.subtitle}
           </div>
         </div>

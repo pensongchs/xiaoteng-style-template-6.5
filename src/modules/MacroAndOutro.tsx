@@ -1,5 +1,5 @@
 import React from 'react';
-import {Img, spring, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
+import {spring, useCurrentFrame, useVideoConfig} from 'remotion';
 import type {
   BrandProfile,
   BrassBalanceScaleScene,
@@ -408,17 +408,16 @@ export const RenderThreeMaterialPillars: React.FC<{scene: ThreeMaterialPillarsSc
   );
 };
 
-/** 20. 暖象牙杂志落版片尾（可选 3D 角色画框 + 预告卡 + 模拟鼠标点击关注交互） */
+/** 20. 暖象牙杂志落版片尾（双栏编辑排版：左栏预告与模拟点击互动 + 右栏烟熏古铜杂志核心结论卡） */
 export const RenderIvoryMagazineOutro: React.FC<{scene: IvoryMagazineOutroScene; brand: BrandProfile}> = ({scene, brand}) => {
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
   const {startFrame, endFrame, props} = scene;
 
-  const mascotSrc = props.mascotSrc ?? brand.mascotSrc;
-  const mascotBadge = props.mascotBadge ?? brand.mascotBadge ?? (brand.name ? `${brand.name} · 科普解读` : '');
-
-  const mascotIn = spring({frame: Math.max(0, frame - startFrame - 6), fps, config: {damping: 13, stiffness: 155, mass: 0.85}});
-  const floatY = Math.sin((frame - startFrame) * 0.08) * 6;
+  const summary = props.summaryCard ?? props.fallbackRightCard;
+  const summaryPoints = summary?.points?.filter(Boolean) ?? [];
+  const closingText = props.closingNote ?? brand.tagline ?? '用常识看懂数据 · 帮你做理性判断';
+  const optionalBrandName = brand.name?.trim();
 
   const cursorStart = props.ctaButton.clickAt - 28;
   const cursorP = easeInOutCubic(clamp01((frame - cursorStart) / 28));
@@ -433,6 +432,7 @@ export const RenderIvoryMagazineOutro: React.FC<{scene: IvoryMagazineOutroScene;
         endFrame={endFrame}
       />
 
+      {/* Left Column: Editorial Headline (aligned with Right Card top = 104) */}
       <EditorialHeadline
         frame={frame}
         at={startFrame + 3}
@@ -441,7 +441,7 @@ export const RenderIvoryMagazineOutro: React.FC<{scene: IvoryMagazineOutroScene;
         accentWord={props.accentWord}
         accentColor={PALETTE.vermilion}
         x={110}
-        y={94}
+        y={104}
         fontSize={64}
         serif
         darkInk
@@ -452,24 +452,33 @@ export const RenderIvoryMagazineOutro: React.FC<{scene: IvoryMagazineOutroScene;
         frame={frame}
         at={props.previewCard.at}
         surface="ivory"
-        style={{position: 'absolute', left: 110, top: 368, width: 1040, padding: '32px 38px', zIndex: 36}}
+        style={{position: 'absolute', left: 110, top: 326, width: 1020, padding: '34px 40px', zIndex: 36}}
       >
-        <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center'}}>
+        <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 20}}>
           <span style={{fontFamily: FONT_BLACK, fontSize: 34, color: PALETTE.ink}}>{props.previewCard.title}</span>
           <span
             style={{
-              padding: '6px 18px',
+              padding: '7px 20px',
               borderRadius: 999,
               background: 'rgba(209,67,52,0.12)',
               border: '1px solid rgba(209,67,52,0.38)',
               fontFamily: FONT_BLACK,
               fontSize: 22,
               color: PALETTE.vermilion,
+              whiteSpace: 'nowrap',
             }}
           >
             • {props.previewCard.badge}
           </span>
         </div>
+        <div
+          style={{
+            width: '100%',
+            height: 1.5,
+            background: 'linear-gradient(90deg, rgba(182,152,98,0.42), rgba(182,152,98,0.08))',
+            marginTop: 18,
+          }}
+        />
         <div style={{display: 'flex', flexWrap: 'wrap', gap: 18, marginTop: 22}}>
           {props.previewCard.items.map((it, idx) => (
             <EditorialPill
@@ -487,7 +496,7 @@ export const RenderIvoryMagazineOutro: React.FC<{scene: IvoryMagazineOutroScene;
       </MaterialCard>
 
       {/* Interactive CTA Button + Secondary Pill */}
-      <div style={{position: 'absolute', left: 110, top: 662, display: 'flex', alignItems: 'center', gap: 24, zIndex: 40}}>
+      <div style={{position: 'absolute', left: 110, top: 616, width: 1020, display: 'flex', alignItems: 'center', gap: 22, zIndex: 40}}>
         {frame >= props.ctaButton.at && (
           <div
             style={{
@@ -497,7 +506,7 @@ export const RenderIvoryMagazineOutro: React.FC<{scene: IvoryMagazineOutroScene;
               border: '2px solid rgba(255,255,255,0.72)',
               boxShadow: clicked ? '0 14px 36px rgba(31,157,120,0.34)' : '0 14px 36px rgba(209,67,52,0.34)',
               fontFamily: FONT_BLACK,
-              fontSize: 34,
+              fontSize: 33,
               color: PALETTE.white,
               transform: clicked ? `scale(${lerp(0.92, 1.0, clickBump).toFixed(4)})` : undefined,
               whiteSpace: 'nowrap',
@@ -513,7 +522,7 @@ export const RenderIvoryMagazineOutro: React.FC<{scene: IvoryMagazineOutroScene;
             surface="ivory"
             label={props.ctaButton.secondaryPill}
             accent={PALETTE.amber}
-            fontSize={27}
+            fontSize={26}
           />
         )}
       </div>
@@ -526,8 +535,8 @@ export const RenderIvoryMagazineOutro: React.FC<{scene: IvoryMagazineOutroScene;
           viewBox="0 0 42 42"
           style={{
             position: 'absolute',
-            left: lerp(540, 315, cursorP),
-            top: lerp(790, 704, cursorP),
+            left: lerp(540, 312, cursorP),
+            top: lerp(756, 658, cursorP),
             zIndex: 52,
             opacity: 1 - clamp01((frame - (props.ctaButton.clickAt + 14)) / 14),
             filter: 'drop-shadow(0 6px 12px rgba(0,0,0,0.32))',
@@ -538,120 +547,173 @@ export const RenderIvoryMagazineOutro: React.FC<{scene: IvoryMagazineOutroScene;
         </svg>
       )}
 
-      {/* Brand Signature Baseline */}
-      {brand.name && (
-        <div
-          style={{
-            position: 'absolute',
-            left: 110,
-            top: 842,
-            width: 1040,
-            paddingTop: 18,
-            borderTop: '1.5px solid rgba(24,22,20,0.16)',
-            display: 'flex',
-            alignItems: 'baseline',
-            gap: 24,
-            zIndex: 36,
-          }}
-        >
-          <span style={{fontFamily: FONT_SERIF, fontSize: 52, color: PALETTE.ink}}>{brand.name}</span>
-          {brand.tagline && (
-            <span style={{fontFamily: FONT_SANS, fontWeight: 700, fontSize: 27, color: PALETTE.inkSoft}}>{brand.tagline}</span>
-          )}
-        </div>
-      )}
-
-      {/* Right Column: Optional 3D Mascot Sunlit Ivory Frame OR Clean Editorial Quote Card */}
-      {mascotSrc ? (
-        <div
-          style={{
-            position: 'absolute',
-            right: 120,
-            top: 155,
-            width: 530,
-            height: 745,
-            zIndex: 38,
-            opacity: clamp01(mascotIn),
-            transform: `translate3d(0, ${(lerp(36, 0, mascotIn) + floatY).toFixed(1)}px, 0)`,
-          }}
-        >
+      {/* Editorial Closing Baseline (horizontally aligned with Right Card footer colophon) */}
+      <div
+        style={{
+          position: 'absolute',
+          left: 110,
+          top: 778,
+          width: 1020,
+          paddingTop: 24,
+          borderTop: '1.5px solid rgba(24,22,20,0.16)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: 24,
+          zIndex: 36,
+          opacity: clamp01((frame - startFrame - 10) / 14),
+        }}
+      >
+        <div style={{display: 'flex', alignItems: 'center', gap: 18, minWidth: 0}}>
           <div
             style={{
-              position: 'absolute',
-              left: 34,
-              right: 34,
-              top: 56,
-              bottom: 84,
-              borderRadius: 34,
-              background: 'linear-gradient(160deg, rgba(255,253,248,0.92), rgba(243,235,220,0.88))',
-              border: '2px solid rgba(196,154,68,0.58)',
-              boxShadow: '0 24px 56px rgba(24,18,10,0.14)',
+              width: 13,
+              height: 13,
+              transform: 'rotate(45deg)',
+              background: PALETTE.goldDeep,
+              borderRadius: 2,
+              flexShrink: 0,
             }}
           />
-          <Img
-            src={staticFile(mascotSrc)}
-            style={{
-              position: 'absolute',
-              left: 0,
-              top: 0,
-              width: '100%',
-              height: '92%',
-              objectFit: 'contain',
-              filter: 'drop-shadow(0 18px 34px rgba(24,18,10,0.20))',
-            }}
-          />
-          {mascotBadge && (
-            <div
-              style={{
-                position: 'absolute',
-                left: '50%',
-                bottom: 18,
-                transform: 'translateX(-50%)',
-                padding: '12px 34px',
-                borderRadius: 999,
-                background: PALETTE.ink,
-                border: '2px solid #E5B454',
-                fontFamily: FONT_BLACK,
-                fontSize: 28,
-                color: PALETTE.goldBright,
-                whiteSpace: 'nowrap',
-                boxShadow: '0 14px 32px rgba(24,18,10,0.26)',
-              }}
-            >
-              {mascotBadge}
-            </div>
+          {optionalBrandName && (
+            <>
+              <span style={{fontFamily: FONT_SERIF, fontSize: 38, color: PALETTE.ink, whiteSpace: 'nowrap'}}>{optionalBrandName}</span>
+              <div style={{width: 1.5, height: 28, background: 'rgba(24,22,20,0.22)', flexShrink: 0}} />
+            </>
           )}
+          <span
+            style={{
+              fontFamily: optionalBrandName ? FONT_SANS : FONT_SERIF,
+              fontWeight: 700,
+              fontSize: optionalBrandName ? 27 : 36,
+              color: optionalBrandName ? PALETTE.inkSoft : PALETTE.ink,
+              letterSpacing: '0.02em',
+              whiteSpace: 'nowrap',
+            }}
+          >
+            {closingText}
+          </span>
         </div>
-      ) : (
-        <MaterialCard
-          frame={frame}
-          at={startFrame + 8}
-          surface="bronze"
+        <span
           style={{
-            position: 'absolute',
-            right: 110,
-            top: 220,
-            width: 560,
-            height: 620,
-            padding: '48px 44px',
-            display: 'flex',
-            flexDirection: 'column',
-            justifyContent: 'center',
-            zIndex: 38,
+            fontFamily: FONT_SANS,
+            fontWeight: 700,
+            fontSize: 19,
+            color: PALETTE.goldDeep,
+            letterSpacing: '0.14em',
+            whiteSpace: 'nowrap',
+            flexShrink: 0,
           }}
         >
-          <div style={{fontFamily: FONT_BLACK, fontSize: 24, color: PALETTE.goldBright, letterSpacing: '0.14em'}}>
-            {props.fallbackRightCard?.eyebrow ?? 'KEY TAKEAWAY'}
+          理性研判 · 持续追踪
+        </span>
+      </div>
+
+      {/* Right Column: Smoked-Bronze Editorial Takeaway Card (top: 104, height: 764 => bottom: 868) */}
+      <MaterialCard
+        frame={frame}
+        at={startFrame + 6}
+        surface="bronze"
+        style={{
+          position: 'absolute',
+          right: 110,
+          top: 104,
+          width: 620,
+          height: 764,
+          padding: '46px 46px 34px 46px',
+          display: 'flex',
+          flexDirection: 'column',
+          justifyContent: 'space-between',
+          overflow: 'hidden',
+          zIndex: 38,
+        }}
+      >
+        {/* Subtle Editorial Architectural Ring Watermark */}
+        <svg
+          width={280}
+          height={280}
+          viewBox="0 0 280 280"
+          style={{position: 'absolute', right: -64, top: -64, opacity: 0.14, pointerEvents: 'none'}}
+        >
+          <circle cx={140} cy={140} r={120} fill="none" stroke="#F8D486" strokeWidth={1.5} strokeDasharray="6 6" />
+          <circle cx={140} cy={140} r={82} fill="none" stroke="#F8D486" strokeWidth={1.2} />
+          <path d="M 140 12 L 140 268 M 12 140 L 268 140" stroke="#F8D486" strokeWidth={1} opacity={0.6} />
+        </svg>
+
+        {/* Top Eyebrow */}
+        <div>
+          <div style={{display: 'flex', alignItems: 'center', gap: 12}}>
+            <span style={{width: 9, height: 9, borderRadius: 2, transform: 'rotate(45deg)', background: PALETTE.goldBright}} />
+            <span style={{fontFamily: FONT_BLACK, fontSize: 22, color: PALETTE.goldBright, letterSpacing: '0.16em'}}>
+              {summary?.eyebrow ?? 'KEY TAKEAWAY'}
+            </span>
           </div>
-          <div style={{fontFamily: FONT_SERIF, fontSize: 52, color: PALETTE.white, lineHeight: 1.32, marginTop: 22}}>
-            {props.fallbackRightCard?.quote ?? '看清真实信号 做出理性决策'}
+          <div style={{width: '100%', height: 1, background: 'rgba(248,212,134,0.24)', marginTop: 20}} />
+        </div>
+
+        {/* Center Hero Quote + Subtext */}
+        <div style={{display: 'flex', flexDirection: 'column'}}>
+          <div style={{display: 'flex', alignItems: 'stretch', gap: 22}}>
+            <div
+              style={{
+                width: 4.5,
+                borderRadius: 999,
+                background: 'linear-gradient(180deg, #F8D486 0%, #D14334 100%)',
+                flexShrink: 0,
+              }}
+            />
+            <div style={{fontFamily: FONT_SERIF, fontSize: 48, color: PALETTE.white, lineHeight: 1.34, letterSpacing: '0.02em', whiteSpace: 'pre-line'}}>
+              {summary?.quote ?? '看清真实信号\n做出理性决策'}
+            </div>
           </div>
-          <div style={{width: 110, height: 3.5, background: PALETTE.goldBright, marginTop: 28}} />
-          <div style={{fontFamily: FONT_SANS, fontWeight: 700, fontSize: 26, color: '#E5CFA3', marginTop: 22, lineHeight: 1.5}}>
-            {props.fallbackRightCard?.sub ?? '后续关键政策与数据变化 持续为您拆解'}
+          <div style={{width: 88, height: 3.5, background: PALETTE.goldBright, marginTop: 28, borderRadius: 2}} />
+          <div style={{fontFamily: FONT_SANS, fontWeight: 700, fontSize: 25, color: '#E5CFA3', marginTop: 20, lineHeight: 1.54}}>
+            {summary?.sub ?? '后续关键政策与数据变化 持续为您拆解'}
           </div>
-        </MaterialCard>
-      )}
+        </div>
+
+        {/* Bottom Structured Points & Colophon */}
+        <div style={{display: 'flex', flexDirection: 'column', gap: 12}}>
+          {summaryPoints.length > 0 && (
+            <div style={{display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 8}}>
+              {summaryPoints.slice(0, 3).map((pt, idx) => (
+                <div
+                  key={idx}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 12,
+                    padding: '11px 18px',
+                    borderRadius: 12,
+                    background: 'rgba(248,212,134,0.09)',
+                    border: '1px solid rgba(248,212,134,0.24)',
+                  }}
+                >
+                  <span style={{color: PALETTE.goldBright, fontSize: 18, fontFamily: FONT_BLACK}}>✦</span>
+                  <span style={{fontFamily: FONT_SANS, fontWeight: 700, fontSize: 22, color: PALETTE.white}}>{pt}</span>
+                </div>
+              ))}
+            </div>
+          )}
+          <div
+            style={{
+              paddingTop: 18,
+              borderTop: '1px solid rgba(248,212,134,0.22)',
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              fontFamily: FONT_SANS,
+              fontWeight: 700,
+              fontSize: 19,
+              letterSpacing: '0.12em',
+              color: 'rgba(248,212,134,0.78)',
+            }}
+          >
+            <span>{summary?.footerLabel ?? 'EDITORIAL BRIEF'}</span>
+            <span>6.5 EDITION</span>
+          </div>
+        </div>
+      </MaterialCard>
     </SceneTransitionRig>
   );
 };
