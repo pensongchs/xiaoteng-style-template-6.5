@@ -803,3 +803,225 @@ export const SlimChapterRail: React.FC<{
     </div>
   );
 };
+
+/**
+ * 无框拉丝黄铜菱形双细线眉标（替代片头平庸居中椭圆药丸）
+ * 严格零 backdropFilter 闪跳，纯无框建筑杂志级排印。
+ */
+export const EditorialEyebrow: React.FC<{
+  frame: number;
+  at: number;
+  text: string;
+  accent?: string;
+  ruleWidth?: number;
+  fontSize?: number;
+  style?: React.CSSProperties;
+}> = ({frame, at, text, accent = PALETTE.goldBright, ruleWidth = 72, fontSize = 24, style}) => {
+  if (frame < at) return null;
+  const p = easeOutQuart(clamp01((frame - at) / 11));
+  const settled = p >= 0.999;
+  const w = Math.round(ruleWidth * p);
+
+  return (
+    <div
+      style={{
+        display: 'inline-flex',
+        alignItems: 'center',
+        gap: 16,
+        whiteSpace: 'nowrap',
+        opacity: p,
+        transform: settled ? undefined : `translate3d(0, ${((1 - p) * 12).toFixed(1)}px, 0)`,
+        ...style,
+      }}
+    >
+      <div
+        style={{
+          width: w,
+          height: 1.5,
+          background: `linear-gradient(90deg, transparent, ${accent})`,
+        }}
+      />
+      <div
+        style={{
+          width: 7,
+          height: 7,
+          background: accent,
+          transform: 'rotate(45deg)',
+          boxShadow: `0 0 10px ${accent}88`,
+          flexShrink: 0,
+        }}
+      />
+      <span
+        style={{
+          fontFamily: FONT_BLACK,
+          fontWeight: 900,
+          fontSize,
+          color: accent,
+          letterSpacing: '0.14em',
+          textShadow: '0 3px 14px rgba(0, 0, 0, 0.85)',
+        }}
+      >
+        {text}
+      </span>
+      <div
+        style={{
+          width: 7,
+          height: 7,
+          background: accent,
+          transform: 'rotate(45deg)',
+          boxShadow: `0 0 10px ${accent}88`,
+          flexShrink: 0,
+        }}
+      />
+      <div
+        style={{
+          width: w,
+          height: 1.5,
+          background: `linear-gradient(90deg, ${accent}, transparent)`,
+        }}
+      />
+    </div>
+  );
+};
+
+/**
+ * 遮罩基线拉幕升起电影大字（预留负外边距缓冲防阴影裁切，落位后切回 overflow: visible 与 transform: undefined）
+ */
+export const CurtainTitle: React.FC<{
+  frame: number;
+  at: number;
+  duration?: number;
+  style?: React.CSSProperties;
+  children: React.ReactNode;
+}> = ({frame, at, duration = 13, style, children}) => {
+  if (frame < at) return null;
+  const p = easeOutQuart(clamp01((frame - at) / duration));
+  const settled = p >= 0.999;
+
+  return (
+    <div
+      style={{
+        overflow: settled ? 'visible' : 'hidden',
+        padding: '14px 32px',
+        margin: '-14px -32px',
+      }}
+    >
+      <div
+        style={{
+          ...style,
+          opacity: easeOutCubic(clamp01((frame - at) / 6)),
+          transform: settled ? undefined : `translate3d(0, ${((1 - p) * 44).toFixed(1)}px, 0)`,
+        }}
+      >
+        {children}
+      </div>
+    </div>
+  );
+};
+
+/**
+ * 4px 建筑切角竖棱铭牌（替代片头药丸文本框，自包含丝绒物理光影材质，零 backdrop-filter 入场闪跳）
+ * 支持可选朱砂红划除横杠（strikeAt），适合“不是……”反常识破题。
+ */
+export const ArchPlate: React.FC<{
+  frame: number;
+  at: number;
+  text: string;
+  surface?: MaterialSurface;
+  accent?: string;
+  fontSize?: number;
+  strikeAt?: number;
+  reserveSpace?: boolean;
+  style?: React.CSSProperties;
+}> = ({frame, at, text, surface = 'obsidian', accent = PALETTE.goldBright, fontSize = 30, strikeAt, reserveSpace = true, style}) => {
+  const visible = frame >= at;
+  if (!visible && !reserveSpace) return null;
+  const p = visible ? easeOutQuart(clamp01((frame - at) / 11)) : 0;
+  const settled = p >= 0.999;
+
+  const velvetBg: Record<MaterialSurface, {bg: string; border: string; ink: string; topRim: string}> = {
+    obsidian: {
+      bg: 'linear-gradient(172deg, rgba(31, 29, 27, 0.94) 0%, rgba(20, 19, 18, 0.93) 55%, rgba(14, 13, 12, 0.95) 100%)',
+      border: 'rgba(255, 248, 236, 0.18)',
+      ink: '#FAF7F0',
+      topRim: 'rgba(255, 250, 242, 0.18)',
+    },
+    bronze: {
+      bg: 'linear-gradient(172deg, rgba(48, 36, 27, 0.94) 0%, rgba(32, 24, 18, 0.93) 55%, rgba(22, 17, 13, 0.95) 100%)',
+      border: 'rgba(231, 193, 120, 0.28)',
+      ink: '#FDF8EF',
+      topRim: 'rgba(255, 238, 204, 0.22)',
+    },
+    jade: {
+      bg: 'linear-gradient(172deg, rgba(22, 46, 39, 0.94) 0%, rgba(14, 31, 26, 0.93) 55%, rgba(10, 22, 19, 0.95) 100%)',
+      border: 'rgba(150, 232, 202, 0.26)',
+      ink: '#F4FBF8',
+      topRim: 'rgba(210, 255, 238, 0.20)',
+    },
+    vermilion: {
+      bg: 'linear-gradient(172deg, rgba(58, 24, 23, 0.94) 0%, rgba(38, 16, 16, 0.93) 55%, rgba(26, 11, 12, 0.95) 100%)',
+      border: 'rgba(246, 160, 146, 0.30)',
+      ink: '#FFEAE6',
+      topRim: 'rgba(255, 214, 206, 0.20)',
+    },
+    ivory: {
+      bg: 'linear-gradient(175deg, rgba(246, 241, 232, 0.97) 0%, rgba(235, 227, 213, 0.96) 100%)',
+      border: 'rgba(164, 130, 76, 0.42)',
+      ink: '#181614',
+      topRim: 'rgba(255, 255, 255, 0.92)',
+    },
+  };
+
+  const m = velvetBg[surface];
+  const strikePct = visible && strikeAt !== undefined ? easeOutQuart(clamp01((frame - strikeAt) / 12)) * 100 : 0;
+
+  return (
+    <div
+      style={{
+        position: 'relative',
+        display: 'inline-flex',
+        alignItems: 'center',
+        padding: '11px 30px 11px 26px',
+        borderRadius: 4,
+        background: m.bg,
+        border: `1px solid ${m.border}`,
+        borderLeft: `3.5px solid ${accent}`,
+        boxShadow: `0 4px 14px rgba(0,0,0,0.42), 0 16px 34px rgba(0,0,0,0.36), inset 0 1px 0 ${m.topRim}`,
+        whiteSpace: 'nowrap',
+        opacity: p,
+        visibility: visible ? 'visible' : 'hidden',
+        transform: settled || !visible ? undefined : `translate3d(0, ${((1 - p) * 16).toFixed(1)}px, 0) scale(${(0.96 + p * 0.04).toFixed(4)})`,
+        ...style,
+      }}
+    >
+      <div style={{position: 'relative', display: 'inline-flex', alignItems: 'center'}}>
+        <span
+          style={{
+            fontFamily: FONT_BLACK,
+            fontWeight: 900,
+            fontSize,
+            color: m.ink,
+            letterSpacing: '0.04em',
+            lineHeight: 1.15,
+          }}
+        >
+          {text}
+        </span>
+        {strikePct > 0.5 && (
+          <div
+            style={{
+              position: 'absolute',
+              left: -8,
+              top: '50%',
+              height: 4,
+              width: `calc(${strikePct.toFixed(1)}% + 16px)`,
+              background: PALETTE.vermilionBright,
+              borderRadius: 2,
+              boxShadow: '0 0 12px rgba(242, 100, 87, 0.72)',
+            }}
+          />
+        )}
+      </div>
+    </div>
+  );
+};

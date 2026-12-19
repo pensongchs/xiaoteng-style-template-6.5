@@ -1,5 +1,5 @@
 import React from 'react';
-import {spring, useCurrentFrame, useVideoConfig} from 'remotion';
+import {AbsoluteFill, spring, useCurrentFrame, useVideoConfig} from 'remotion';
 import type {
   ArchiveDiffScene,
   BrandProfile,
@@ -8,9 +8,13 @@ import type {
   MaterialBannersScene,
   NewsprintCommuniqueScene,
   OpeningHookScene,
+  OpeningTitleBeat,
   PrismForkRibbonsScene,
 } from '../types/episode';
 import {
+  ArchPlate,
+  CurtainTitle,
+  EditorialEyebrow,
   EditorialHeadline,
   EditorialPill,
   EditorialStamp,
@@ -23,35 +27,187 @@ import {
   PALETTE,
   SceneTransitionRig,
   clamp01,
+  easeInOutCubic,
   easeOutCubic,
   easeOutQuart,
   lerp,
   resolveToneColor,
 } from '../components/DesignSystem';
 
-/** 01. 开场 3 拍快闪钩子 + 声波脉冲 + 主题砸落 */
+const measureVisualChars = (text: string) => {
+  let w = 0;
+  for (const ch of text) {
+    w += /[\x00-\x7F]/.test(ch) ? 0.58 : 1;
+  }
+  return w;
+};
+
+const resolveOpeningFontSize = (title: string, explicitSize?: number) => {
+  if (explicitSize) return explicitSize;
+  const w = measureVisualChars(title);
+  if (w <= 7) return 120;
+  if (w <= 10) return 110;
+  if (w <= 13) return 96;
+  if (w <= 16) return 84;
+  return 72;
+};
+
+/** 居中流式片头印章（在 Flex 列内自然占位防跳动，砸落时伴弹性缩放与冲击波圆环） */
+const OpeningInlineStamp: React.FC<{
+  frame: number;
+  at: number;
+  text: string;
+  variant?: 'vermilion' | 'gold' | 'jade' | 'ice';
+  icon?: 'cross' | 'check' | 'warn' | 'bolt' | 'seal' | 'none';
+  tiltDeg?: number;
+}> = ({frame, at, text, variant = 'vermilion', icon = 'none', tiltDeg = -2.5}) => {
+  const {fps} = useVideoConfig();
+  const visible = frame >= at;
+  const pop = visible ? spring({frame: frame - at, fps, config: {damping: 11, stiffness: 230, mass: 0.72}}) : 0;
+  const ring = visible ? easeOutCubic(clamp01((frame - at) / 20)) : 0;
+  const settled = visible && frame - at > 24;
+
+  const scale = settled ? 1 : lerp(1.75, 1, pop);
+  const rot = settled ? tiltDeg : lerp(tiltDeg - 8, tiltDeg, pop);
+
+  const themes = {
+    vermilion: {border: '#E5483A', bg: 'linear-gradient(148deg, #B82B1E, #781711)', text: '#FFFBF5', glow: '#E5483A'},
+    gold: {border: '#F8D486', bg: 'linear-gradient(148deg, #3D2D19, #21170C)', text: '#FFFBF2', glow: '#E5B454'},
+    jade: {border: '#5EEAD4', bg: 'linear-gradient(148deg, #10493B, #092B22)', text: '#F7FFFC', glow: '#34D399'},
+    ice: {border: '#7DD3FC', bg: 'linear-gradient(148deg, rgba(16,46,64,0.94), rgba(10,28,42,0.96))', text: '#F0F9FF', glow: '#38BDF8'},
+  }[variant];
+
+  const fontSize = measureVisualChars(text) > 10 ? 46 : 54;
+
+  return (
+    <div style={{position: 'relative', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', visibility: visible ? 'visible' : 'hidden'}}>
+      {visible && ring < 1 && (
+        <div
+          style={{
+            position: 'absolute',
+            left: '50%',
+            top: '50%',
+            width: 240,
+            height: 240,
+            borderRadius: '50%',
+            border: `3.5px solid ${themes.glow}`,
+            transform: `translate(-50%, -50%) scale(${(0.5 + ring * 1.8).toFixed(3)})`,
+            opacity: (1 - ring) * 0.78,
+            pointerEvents: 'none',
+          }}
+        />
+      )}
+      <div
+        style={{
+          display: 'inline-flex',
+          alignItems: 'center',
+          gap: 16,
+          padding: '13px 36px',
+          borderRadius: 10,
+          border: `3px solid ${themes.border}`,
+          background: themes.bg,
+          boxShadow: `0 18px 46px rgba(0,0,0,0.52), 0 0 28px ${themes.glow}44, inset 0 1.5px 0 rgba(255,255,255,0.30)`,
+          transform: visible ? `scale(${scale.toFixed(4)}) rotate(${rot.toFixed(2)}deg)` : undefined,
+          opacity: visible ? Math.min(1, pop * 1.6) : 0,
+          whiteSpace: 'nowrap',
+        }}
+      >
+        {icon !== 'none' && (
+          <div
+            style={{
+              width: fontSize * 0.84,
+              height: fontSize * 0.84,
+              borderRadius: icon === 'seal' ? 8 : '50%',
+              background: 'rgba(255,255,255,0.16)',
+              border: `2px solid ${themes.border}`,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              fontFamily: FONT_BLACK,
+              fontSize: fontSize * 0.52,
+              color: themes.text,
+              lineHeight: 1,
+            }}
+          >
+            {icon === 'cross' ? '✕' : icon === 'check' ? '✓' : icon === 'bolt' ? '⚡' : icon === 'seal' ? '定' : '!'}
+          </div>
+        )}
+        <span
+          style={{
+            fontFamily: FONT_BLACK,
+            fontWeight: 900,
+            fontSize,
+            color: themes.text,
+            letterSpacing: '0.05em',
+            lineHeight: 1.08,
+            textShadow: '0 4px 12px rgba(0,0,0,0.42)',
+          }}
+        >
+          {text}
+        </span>
+      </div>
+    </div>
+  );
+};
+
+/** 01. 电影级片头分拍大标题（无框江城律动宋大字 + 拉丝金线菱形眉标 + 4px 建筑铭牌 / 砸落印章，彻底告别小药丸文本框） */
 export const RenderOpeningHook: React.FC<{scene: OpeningHookScene; brand: BrandProfile}> = ({scene, brand}) => {
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
   const {startFrame, endFrame, props} = scene;
-  const heroAt = props.heroSlam.at;
-  const heroIn = frame >= heroAt;
+  const defaultEyebrow = props.topBadge ?? brand.openingBadge;
+
+  // 归一化片头标题拍：优先使用新版 titleBeats；若遇到旧版 beats/pulsePill 蓝图则自动无损升级为顺序电影大标题，绝不渲染小药丸
+  const normalizedBeats: OpeningTitleBeat[] = React.useMemo(() => {
+    if (props.titleBeats && props.titleBeats.length > 0) {
+      return props.titleBeats;
+    }
+    if (props.beats && props.beats.length > 0) {
+      return props.beats.map((b, idx) => ({
+        at: b.at,
+        title: b.label,
+        tone: b.tone ?? 'gold',
+        fontStyle: 'serif',
+        showRule: true,
+        subPlate:
+          idx === props.beats!.length - 1 && props.pulsePill
+            ? {
+                at: props.pulsePill.at,
+                text: props.pulsePill.label,
+                surface: props.pulsePill.surface ?? 'vermilion',
+                tone: 'vermilion',
+              }
+            : undefined,
+      }));
+    }
+    return [];
+  }, [props.titleBeats, props.beats, props.pulsePill]);
+
+  const heroSlam = props.heroSlam;
+  const heroAt = heroSlam?.at ?? endFrame + 999;
+  const heroIn = Boolean(heroSlam) && frame >= heroAt;
   const heroPop = heroIn ? spring({frame: frame - heroAt, fps, config: {damping: 12, stiffness: 205, mass: 0.72}}) : 0;
-  const heroSweep = clamp01((frame - heroAt - 4) / 26);
+  const heroGlow = heroIn ? Math.sin(clamp01((frame - heroAt) / 22) * Math.PI) : 0;
 
-  const badge = props.topBadge ?? brand.openingBadge;
-
-  const renderAccentTitle = (title: string, accentWord?: string) => {
+  const renderAccentTitle = (title: string, accentWord: string | undefined, accentHex: string) => {
     if (!accentWord || !title.includes(accentWord)) return title;
     const parts = title.split(accentWord);
     return (
       <>
         {parts[0]}
-        <span style={{color: PALETTE.goldBright}}>{accentWord}</span>
+        <span style={{color: accentHex}}>{accentWord}</span>
         {parts.slice(1).join(accentWord)}
       </>
     );
   };
+
+  const openingBackdrop = scene.backdrop
+    ? {scrim: 'balancedCenter' as const, ...scene.backdrop}
+    : {src: 'ambient:duskGold', kind: 'image' as const, scrim: 'balancedCenter' as const};
+
+  const heroToneHex = resolveToneColor(heroSlam?.tone ?? 'gold');
+  const heroSubText = heroSlam?.subTag ?? heroSlam?.subPill;
+  const heroKicker = heroSlam?.kicker ?? (normalizedBeats.length === 0 ? defaultEyebrow : undefined);
 
   return (
     <SceneTransitionRig
@@ -61,163 +217,248 @@ export const RenderOpeningHook: React.FC<{scene: OpeningHookScene; brand: BrandP
       outTransition={scene.outTransition}
       impacts={scene.impacts}
     >
-      <FullBleedVisual backdrop={scene.backdrop} startFrame={startFrame} endFrame={endFrame} />
+      <FullBleedVisual backdrop={openingBackdrop} startFrame={startFrame} endFrame={endFrame} />
 
-      {/* Cinema viewfinder gold corner ticks */}
+      {/* Ultra-subtle cinematic viewfinder gold corner ticks (zero top oval pill!) */}
       <svg width={1920} height={1080} viewBox="0 0 1920 1080" style={{position: 'absolute', inset: 0, pointerEvents: 'none', zIndex: 20}}>
-        <g stroke="rgba(248,212,134,0.48)" strokeWidth={2.5} fill="none">
-          <path d="M 48 88 L 48 48 L 88 48" />
-          <path d="M 1832 48 L 1872 48 L 1872 88" />
-          <path d="M 48 992 L 48 1032 L 88 1032" />
-          <path d="M 1832 1032 L 1872 1032 L 1872 992" />
+        <g stroke="rgba(248,212,134,0.34)" strokeWidth={2} fill="none">
+          <path d="M 52 88 L 52 52 L 88 52" />
+          <path d="M 1832 52 L 1868 52 L 1868 88" />
+          <path d="M 52 992 L 52 1028 L 88 1028" />
+          <path d="M 1832 1028 L 1868 1028 L 1868 992" />
         </g>
       </svg>
 
-      {badge && (
-        <div style={{position: 'absolute', top: 38, left: 0, right: 0, display: 'flex', justifyContent: 'center', zIndex: 32, opacity: clamp01((frame - startFrame) / 10)}}>
-          <div
+      {/* Sequential Cinema Title Beats (center-staged frameless headlines, zero oval pill boxes) */}
+      {normalizedBeats.map((beat, idx) => {
+        const hasNext = idx < normalizedBeats.length - 1 || Boolean(heroSlam);
+        const nextAt = idx < normalizedBeats.length - 1 ? normalizedBeats[idx + 1].at : heroAt;
+        const fadeStart = beat.outAt ?? (hasNext ? Math.max(beat.at + 10, nextAt - 8) : endFrame + 20);
+        const outOp = frame < fadeStart ? 1 : 1 - easeInOutCubic(clamp01((frame - fadeStart) / 7));
+
+        if (frame < beat.at || outOp <= 0.01) return null;
+
+        const accent = resolveToneColor(beat.tone ?? 'gold');
+        const beatEyebrow = beat.eyebrow ?? (idx === 0 ? defaultEyebrow : undefined);
+        const titleSize = resolveOpeningFontSize(beat.title, beat.fontSize);
+        const titleAt = beat.leadLine ? beat.at + 6 : beat.at + 2;
+        const visualW = measureVisualChars(beat.title);
+        const ruleTargetW = Math.round(Math.max(300, Math.min(600, visualW * titleSize * 0.56)));
+        const ruleW = Math.round(easeOutQuart(clamp01((frame - (titleAt + 2)) / 14)) * ruleTargetW);
+
+        return (
+          <AbsoluteFill
+            key={`${beat.at}-${idx}`}
             style={{
-              display: 'inline-flex',
+              display: 'flex',
+              flexDirection: 'column',
               alignItems: 'center',
-              gap: 10,
-              padding: '7px 22px',
-              borderRadius: 999,
-              background: 'rgba(20, 17, 14, 0.72)',
-              border: '1px solid rgba(248, 212, 134, 0.42)',
-              backdropFilter: 'blur(18px)',
-              fontFamily: FONT_SANS,
-              fontWeight: 700,
-              fontSize: 22,
-              color: PALETTE.goldBright,
-              letterSpacing: '0.10em',
+              justifyContent: 'center',
+              padding: '0 110px 88px 110px',
+              opacity: outOp,
+              zIndex: 36 + idx,
+              pointerEvents: 'none',
             }}
           >
-            <span style={{width: 8, height: 8, borderRadius: '50%', background: PALETTE.goldBright}} />
-            {badge}
-          </div>
-        </div>
-      )}
+            {beatEyebrow && (
+              <EditorialEyebrow
+                frame={frame}
+                at={beat.at}
+                text={beatEyebrow}
+                accent={accent}
+                ruleWidth={72}
+                fontSize={23}
+                style={{marginBottom: 18}}
+              />
+            )}
 
-      {/* 3-beat rapid opening pills (disappear cleanly right before hero slam) */}
-      {frame < heroAt + 4 && (
-        <div
-          style={{
-            position: 'absolute',
-            left: 0,
-            right: 0,
-            top: 390,
-            display: 'flex',
-            justifyContent: 'center',
-            gap: 24,
-            zIndex: 36,
-            opacity: 1 - clamp01((frame - (heroAt - 10)) / 10),
-          }}
-        >
-          {props.beats.map((b, idx) => (
-            <EditorialPill
-              key={idx}
+            {beat.leadLine && (
+              <CurtainTitle
+                frame={frame}
+                at={beat.at}
+                duration={11}
+                style={{
+                  fontFamily: FONT_BLACK,
+                  fontWeight: 900,
+                  fontSize: 60,
+                  lineHeight: 1.14,
+                  color: '#FAF7F0',
+                  letterSpacing: '0.04em',
+                  textShadow: '0 6px 22px rgba(6, 5, 4, 0.80)',
+                  whiteSpace: 'nowrap',
+                  marginBottom: 8,
+                }}
+              >
+                {beat.leadLine}
+              </CurtainTitle>
+            )}
+
+            <CurtainTitle
               frame={frame}
-              at={b.at}
-              outAt={heroAt - 10}
-              surface={b.surface}
-              label={b.label}
-              accent={resolveToneColor(b.tone ?? 'gold')}
-              fontSize={34}
-            />
-          ))}
-        </div>
-      )}
+              at={titleAt}
+              duration={12}
+              style={{
+                fontFamily: beat.fontStyle === 'black' ? FONT_BLACK : FONT_SERIF,
+                fontWeight: beat.fontStyle === 'black' ? 900 : 700,
+                fontSize: titleSize,
+                lineHeight: 1.08,
+                color: beat.leadLine && !beat.accentWord ? accent : '#FFFBF2',
+                letterSpacing: '0.04em',
+                textShadow: '0 8px 28px rgba(6, 5, 4, 0.82)',
+                whiteSpace: 'nowrap',
+              }}
+            >
+              {renderAccentTitle(beat.title, beat.accentWord, accent)}
+            </CurtainTitle>
 
-      {/* Pulse callout pill (e.g. "一定要听完") */}
-      {props.pulsePill && frame >= props.pulsePill.at && frame < (props.pulsePill.outAt ?? heroAt) + 8 && (
-        <div style={{position: 'absolute', left: 0, right: 0, top: 510, display: 'flex', justifyContent: 'center', zIndex: 38}}>
-          <EditorialPill
-            frame={frame}
-            at={props.pulsePill.at}
-            outAt={props.pulsePill.outAt ?? heroAt - 4}
-            surface={props.pulsePill.surface ?? 'vermilion'}
-            icon="◉"
-            label={props.pulsePill.label}
-            accent={PALETTE.goldBright}
-            fontSize={36}
-          />
-        </div>
-      )}
+            {beat.showRule !== false && (
+              <div
+                style={{
+                  width: ruleW,
+                  height: 2.5,
+                  marginTop: 22,
+                  borderRadius: 2,
+                  background: `linear-gradient(90deg, transparent, ${accent}CC 28%, #FFF2D2 50%, ${accent}CC 72%, transparent)`,
+                }}
+              />
+            )}
 
-      {/* Hero Title Impact Slam + Champagne Light Sweep */}
-      {heroIn && (
-        <div
+            {beat.subPlate && (
+              <div style={{marginTop: 26}}>
+                <ArchPlate
+                  frame={frame}
+                  at={beat.subPlate.at ?? titleAt + 10}
+                  text={beat.subPlate.text}
+                  surface={beat.subPlate.surface ?? 'obsidian'}
+                  accent={resolveToneColor(beat.subPlate.tone ?? beat.tone ?? 'gold')}
+                  fontSize={30}
+                  strikeAt={beat.subPlate.strikeAt}
+                  reserveSpace
+                />
+              </div>
+            )}
+
+            {beat.stamp && (
+              <div style={{marginTop: 26}}>
+                <OpeningInlineStamp
+                  frame={frame}
+                  at={beat.stamp.at}
+                  text={beat.stamp.text}
+                  variant={beat.stamp.variant ?? 'vermilion'}
+                  icon={beat.stamp.icon ?? 'none'}
+                  tiltDeg={beat.stamp.tiltDeg ?? -2.5}
+                />
+              </div>
+            )}
+          </AbsoluteFill>
+        );
+      })}
+
+      {/* Climactic Hero Title Slam + Frameless Brushed-Gold Eyebrow + 4px Architectural Sub-Plate */}
+      {heroSlam && heroIn && (
+        <AbsoluteFill
           style={{
-            position: 'absolute',
-            left: 0,
-            right: 0,
-            top: 345,
             display: 'flex',
             flexDirection: 'column',
             alignItems: 'center',
-            zIndex: 42,
-            opacity: Math.min(1, heroPop * 1.4),
-            transform: frame - heroAt > 24 ? undefined : `scale(${lerp(1.36, 1, heroPop).toFixed(4)})`,
+            justifyContent: 'center',
+            padding: '0 110px 88px 110px',
+            zIndex: 44,
+            pointerEvents: 'none',
           }}
         >
           <div
             style={{
-              padding: '8px 26px',
-              borderRadius: 999,
-              background: 'rgba(246, 241, 231, 0.94)',
-              border: '2px solid #C99A44',
-              fontFamily: FONT_BLACK,
-              fontSize: 28,
-              color: PALETTE.ink,
-              letterSpacing: '0.08em',
-              marginBottom: 18,
-              boxShadow: '0 12px 30px rgba(0,0,0,0.40)',
+              position: 'relative',
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              opacity: Math.min(1, heroPop * 1.45),
+              transform: frame - heroAt > 24 ? undefined : `scale(${lerp(1.30, 1, heroPop).toFixed(4)})`,
             }}
           >
-            {props.heroSlam.kicker}
-          </div>
-          <div
-            style={{
-              fontFamily: FONT_SERIF,
-              fontSize: 96,
-              color: PALETTE.white,
-              letterSpacing: '0.04em',
-              lineHeight: 1.08,
-              textShadow: '0 8px 28px rgba(0,0,0,0.72)',
-              whiteSpace: 'nowrap',
-            }}
-          >
-            {renderAccentTitle(props.heroSlam.title, props.heroSlam.accentWord)}
-          </div>
-          <div
-            style={{
-              marginTop: 18,
-              width: Math.round(easeOutQuart(clamp01((frame - heroAt - 2) / 18)) * 520),
-              height: 4,
-              borderRadius: 2,
-              background: 'linear-gradient(90deg, transparent, #F8D486, transparent)',
-            }}
-          />
-          {props.heroSlam.subPill && (
-            <div style={{marginTop: 22}}>
-              <EditorialPill frame={frame} at={heroAt + 8} surface="bronze" label={props.heroSlam.subPill} accent={PALETTE.goldBright} fontSize={30} />
-            </div>
-          )}
-          {heroSweep > 0 && heroSweep < 1 && (
+            {heroKicker && (
+              <EditorialEyebrow
+                frame={frame}
+                at={heroAt}
+                text={heroKicker}
+                accent={heroToneHex}
+                ruleWidth={78}
+                fontSize={24}
+                style={{marginBottom: 20}}
+              />
+            )}
+
             <div
               style={{
-                position: 'absolute',
-                top: -20,
-                left: `${lerp(10, 90, heroSweep)}%`,
-                width: 90,
-                height: 240,
-                background: 'linear-gradient(90deg, transparent, rgba(255,244,214,0.42), transparent)',
-                transform: 'skewX(-18deg)',
-                pointerEvents: 'none',
+                fontFamily: FONT_SERIF,
+                fontWeight: 700,
+                fontSize: resolveOpeningFontSize(heroSlam.title, heroSlam.fontSize),
+                color: '#FFFBF2',
+                letterSpacing: '0.04em',
+                lineHeight: 1.08,
+                textShadow: '0 10px 32px rgba(6, 5, 4, 0.84)',
+                whiteSpace: 'nowrap',
+              }}
+            >
+              {renderAccentTitle(heroSlam.title, heroSlam.accentWord, heroToneHex)}
+            </div>
+
+            <div
+              style={{
+                marginTop: 22,
+                width: Math.round(easeOutQuart(clamp01((frame - heroAt - 2) / 16)) * 560),
+                height: 3,
+                borderRadius: 2,
+                background: `linear-gradient(90deg, transparent, ${heroToneHex}CC 28%, #FFF2D2 50%, ${heroToneHex}CC 72%, transparent)`,
               }}
             />
-          )}
-        </div>
+
+            {heroSubText && (
+              <div style={{marginTop: 26}}>
+                <ArchPlate
+                  frame={frame}
+                  at={heroAt + 8}
+                  text={heroSubText}
+                  surface={heroSlam.subSurface ?? 'bronze'}
+                  accent={heroToneHex}
+                  fontSize={29}
+                  reserveSpace
+                />
+              </div>
+            )}
+
+            {heroSlam.stamp && (
+              <div style={{marginTop: 26}}>
+                <OpeningInlineStamp
+                  frame={frame}
+                  at={heroSlam.stamp.at}
+                  text={heroSlam.stamp.text}
+                  variant={heroSlam.stamp.variant ?? 'vermilion'}
+                  icon={heroSlam.stamp.icon ?? 'none'}
+                  tiltDeg={heroSlam.stamp.tiltDeg ?? -2.5}
+                />
+              </div>
+            )}
+
+            {heroGlow > 0.02 && (
+              <div
+                style={{
+                  position: 'absolute',
+                  left: '50%',
+                  top: '46%',
+                  width: 980,
+                  height: 300,
+                  transform: 'translate(-50%, -50%)',
+                  background: `radial-gradient(ellipse at center, ${heroToneHex}36 0%, rgba(255,244,214,0.10) 42%, transparent 72%)`,
+                  opacity: heroGlow * 0.85,
+                  pointerEvents: 'none',
+                  zIndex: -1,
+                }}
+              />
+            )}
+          </div>
+        </AbsoluteFill>
       )}
     </SceneTransitionRig>
   );

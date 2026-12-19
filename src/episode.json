@@ -38,10 +38,11 @@
       }
     ],
     "sfxEvents": [
-      {"frame": 12, "cat": "pop_bubble", "gain": 0.65, "note": "片头第1拍"},
-      {"frame": 34, "cat": "pop_bubble", "gain": 0.65, "note": "片头第2拍"},
-      {"frame": 56, "cat": "pop_bubble", "gain": 0.68, "note": "片头第3拍"},
-      {"frame": 90, "cat": "bass_drop", "gain": 0.90, "note": "主标题砸落"},
+      {"frame": 2, "cat": "fast_swoosh", "gain": 0.68, "note": "片头第1拍大标题拉幕"},
+      {"frame": 14, "cat": "glass_tick", "gain": 0.70, "note": "建筑竖棱铭牌入位"},
+      {"frame": 52, "cat": "whoosh_air", "gain": 0.68, "note": "片头第2拍反问大标题切入"},
+      {"frame": 94, "cat": "bass_drop", "gain": 0.90, "note": "压轴主标题砸落"},
+      {"frame": 98, "cat": "magic_sweep", "gain": 0.72, "note": "主标题香槟金扫光"},
       {"frame": 148, "cat": "fast_swoosh", "gain": 0.65, "note": "转场进3D柱图"},
       {"frame": 170, "cat": "glass_tick", "gain": 0.72, "note": "柱1出现"},
       {"frame": 195, "cat": "glass_tick", "gain": 0.72, "note": "柱2出现"},
@@ -68,20 +69,37 @@
       "outTransition": "opticalZoomIn",
       "primarySurface": "bronze",
       "subtitleTone": "gold",
-      "impacts": [{"at": 90, "power": 14, "dur": 12}],
-      "backdrop": {"src": "ambient:duskGold", "kind": "image"},
+      "impacts": [{"at": 94, "power": 14, "dur": 12}],
+      "backdrop": {"src": "ambient:duskGold", "kind": "image", "scrim": "balancedCenter"},
       "props": {
-        "beats": [
-          {"at": 12, "label": "高节奏开篇", "surface": "ivory", "tone": "gold"},
-          {"at": 34, "label": "五材质美学", "surface": "bronze", "tone": "gold"},
-          {"at": 56, "label": "抓耳实录音效", "surface": "jade", "tone": "jade"}
+        "titleBeats": [
+          {
+            "at": 2,
+            "eyebrow": "深度观察 · 实景融合引擎",
+            "title": "楼市底层逻辑拆解",
+            "accentWord": "底层逻辑",
+            "tone": "gold",
+            "subPlate": {
+              "at": 14,
+              "text": "行业背景 · 五材质杂志美学",
+              "surface": "vermilion",
+              "tone": "vermilion"
+            }
+          },
+          {
+            "at": 52,
+            "eyebrow": "核心视角 · 理性判断",
+            "title": "关键变化藏在哪？",
+            "tone": "gold"
+          }
         ],
         "heroSlam": {
-          "at": 90,
-          "kicker": "DEMO · 样式验证样片",
+          "at": 94,
+          "kicker": "DEMO · 电影级片头大标题演示",
           "title": "实景融合风模板 6.5",
           "accentWord": "6.5",
-          "subPill": "单音频输入 · 自动对轨 · 广播级成片"
+          "subTag": "单音频输入 · 自动对轨 · 广播级成片",
+          "subSurface": "bronze"
         }
       }
     },

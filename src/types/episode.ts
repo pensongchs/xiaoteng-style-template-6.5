@@ -136,29 +136,100 @@ export interface SceneBase {
 
 /* ================= 20 款声明式编辑与数据可视化模块 ================= */
 
-/** 01. 开场 3 拍快闪钩子 + 声波脉冲 + 会议/主题砸落（推荐 0–10 秒） */
+/** 单个片头电影级大标题拍（按口播顺序在画面中央依次轮换呈现，彻底告别小药丸文本框） */
+export interface OpeningTitleBeat {
+  /** 该拍大标题入场帧（全局帧号） */
+  at: number;
+  /** 可选显式退场帧（默认自动在下一拍或 heroSlam 前 8 帧平滑淡出） */
+  outAt?: number;
+  /** 顶部无框拉丝金线菱形眉标（如 "深度观察 · 房企周期"），首拍未填时自动回退至 topBadge / brand.openingBadge */
+  eyebrow?: string;
+  /** 可选引导上行大字（适合两行反差标题，如 "等拆迁的时代" + 下一行超大 "彻底翻篇了"） */
+  leadLine?: string;
+  /** 主片头大字（江城律动宋 / 普惠体 Black 无框居中电影大字） */
+  title: string;
+  /** 主标题内高亮关键词 */
+  accentWord?: string;
+  /** 眉标、高亮词与展开金线的语义强调色（默认 gold） */
+  tone?: AccentTone;
+  /** 主标题字体风格：默认 serif（江城律动宋），也可选 black（普惠体 Black） */
+  fontStyle?: 'serif' | 'black';
+  /** 主标题字号覆盖（默认按字数在 72–120px 间自动适配，严守安全区） */
+  fontSize?: number;
+  /** 是否显示标题下方居中展开的香槟金细线（默认 true） */
+  showRule?: boolean;
+  /** 可选标题下方 4px 建筑竖棱铭牌副标（替代旧椭圆药丸，支持朱砂划除动画 strikeAt） */
+  subPlate?: {
+    at?: number;
+    text: string;
+    surface?: MaterialSurface;
+    tone?: AccentTone;
+    /** 可选朱砂划除横杠触发帧（适合"不是……"反常识破题） */
+    strikeAt?: number;
+  };
+  /** 可选标题下方同步砸落的实体漆红/暗金印章（如 "一开始根本不是开发商" / "不是降门槛"） */
+  stamp?: {
+    at: number;
+    text: string;
+    variant?: 'vermilion' | 'gold' | 'jade' | 'ice';
+    icon?: 'cross' | 'check' | 'warn' | 'bolt' | 'seal' | 'none';
+    tiltDeg?: number;
+  };
+}
+
+/** 01. 电影级片头分拍大标题（无框衬线大字 + 拉丝金线眉标 + 4px 建筑铭牌/印章砸落，彻底告别小药丸文本框；推荐 0–10 秒） */
 export interface OpeningHookScene extends SceneBase {
   module: 'openingHook';
   props: {
+    /** 可选首拍默认无框眉标文字（未填时回退至 brand.openingBadge） */
     topBadge?: string;
-    beats: Array<{
+    /**
+     * 【推荐主用】按口播顺序依次居中轮换的电影级片头大标题拍（2–4 拍）。
+     * 典型节奏：Beat 1 专题主标题 → Beat 2 核心悬念反问 → Beat 3 反转/印章破题（或交接给 heroSlam）。
+     */
+    titleBeats?: OpeningTitleBeat[];
+    /**
+     * 可选压轴主标题砸落（带弹性冲击＋香槟金光束横扫）。
+     * 若 titleBeats 已完整承载片头 2–3 拍标题，可省略 heroSlam；也可在 1–2 拍铺垫标题后用 heroSlam 收束压轴。
+     */
+    heroSlam?: {
+      at: number;
+      kicker?: string;
+      title: string;
+      accentWord?: string;
+      tone?: AccentTone;
+      fontSize?: number;
+      /** 标题下方 4px 建筑竖棱铭牌副标（推荐） */
+      subTag?: string;
+      /** 兼容旧字段别名，渲染时同样升级为 4px 建筑铭牌（零椭圆药丸） */
+      subPill?: string;
+      subSurface?: MaterialSurface;
+      /** 可选压轴印章 */
+      stamp?: {
+        at: number;
+        text: string;
+        variant?: 'vermilion' | 'gold' | 'jade' | 'ice';
+        icon?: 'cross' | 'check' | 'warn' | 'bolt' | 'seal' | 'none';
+        tiltDeg?: number;
+      };
+    };
+    /**
+     * @deprecated 兼容旧版 6.5.0 蓝图：渲染器自动升级为居中顺序电影大标题拍，不再渲染小药丸文本框。
+     */
+    beats?: Array<{
       at: number;
       label: string;
-      surface: MaterialSurface;
+      surface?: MaterialSurface;
       tone?: AccentTone;
     }>;
+    /**
+     * @deprecated 兼容旧版 6.5.0 蓝图：渲染器自动升级为 4px 建筑铭牌副标，不再渲染椭圆药丸。
+     */
     pulsePill?: {
       at: number;
       outAt?: number;
       label: string;
       surface?: MaterialSurface;
-    };
-    heroSlam: {
-      at: number;
-      kicker: string;
-      title: string;
-      accentWord?: string;
-      subPill?: string;
     };
   };
 }

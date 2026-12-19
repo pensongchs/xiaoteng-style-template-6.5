@@ -74,6 +74,21 @@ for (let i = 0; i < scenes.length; i++) {
   if (!VALID_SURFACES.has(s.primarySurface)) fail('03-SURFACE', `场景 ${s.id} primarySurface 非法：${s.primarySurface}`);
   if (s.startFrame !== cursor) fail('03-GAP', `场景 ${s.id} startFrame=${s.startFrame} 与上一幕 endFrame=${cursor} 未无缝衔接。`);
   if (s.endFrame <= s.startFrame) fail('03-LEN', `场景 ${s.id} 时长必须 > 0。`);
+  if (s.module === 'openingHook') {
+    const p = s.props ?? {};
+    const hasTitleBeats = Array.isArray(p.titleBeats) && p.titleBeats.length > 0;
+    const hasLegacyBeats = Array.isArray(p.beats) && p.beats.length > 0;
+    const hasHero = Boolean(p.heroSlam && p.heroSlam.title);
+    if (!hasTitleBeats && !hasLegacyBeats && !hasHero) {
+      fail('03-OPENING', `片头场景 ${s.id} 必须配置 titleBeats（推荐 2–4 拍电影级大标题）或 heroSlam。`);
+    }
+    if (!hasTitleBeats && (hasLegacyBeats || p.pulsePill)) {
+      warn('03-OPENING-LEGACY', `片头场景 ${s.id} 使用了旧版 beats/pulsePill 字段，建议改用新版 titleBeats 电影级片头大标题结构（渲染器会自动升级为无药丸大标题）。`);
+    }
+    if (p.heroSlam?.subPill && !p.heroSlam?.subTag) {
+      warn('03-OPENING-SUBTAG', `片头场景 ${s.id} 的 heroSlam.subPill 建议改用 subTag 字段（4px 建筑竖棱铭牌，无椭圆药丸）。`);
+    }
+  }
   cursor = s.endFrame;
 }
 if (scenes.length && cursor !== total) fail('03-END', `末幕 endFrame=${cursor} 必须等于 totalFrames=${total}。`);

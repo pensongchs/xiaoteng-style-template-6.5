@@ -66,7 +66,7 @@ async function ensureDependencies() {
   }
 
   console.log('→ 正在运行 npm install 安装 Remotion 4 / React 19 / TypeScript...');
-  run('npm', ['install', '--no-audit', '--no-fund'], {cwd: rootDir});
+  run('npm', ['install', '--no-audit', '--no-fund', '--ignore-scripts'], {cwd: rootDir});
 }
 
 async function ensureFonts() {
