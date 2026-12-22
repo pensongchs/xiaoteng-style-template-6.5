@@ -681,7 +681,7 @@ export interface EpisodeBlueprint {
   title: string;
   fps: number;
   totalFrames: number;
-  /** 是否为安装验证样片（正式成片必须设为 false） */
+  /** 是否为版式参考（正式成片必须设为 false） */
   isDemo?: boolean;
   brand: BrandProfile;
   audio: {

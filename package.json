@@ -7,7 +7,7 @@
   "scripts": {
     "setup": "node scripts/setup.mjs",
     "setup:whisper": "node scripts/setup.mjs --whisper",
-    "prepare": "node scripts/prepare.mjs",
+    "captions": "node scripts/prepare.mjs",
     "fetch:media": "node scripts/fetch-media.mjs",
     "build:audio": "node scripts/build-audio.mjs",
     "plan:check": "node scripts/plan-check.mjs",

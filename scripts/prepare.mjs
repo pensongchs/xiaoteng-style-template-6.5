@@ -13,7 +13,7 @@
  * 4. 生成 work/captions-draft.json（自动去标点空格断句 + 关键词候选 + 需复核同音词清单 + 停顿分幕参考）
  *
  * 用法：
- *   npm run prepare -- "/完整路径/口播音频.mp3" "当期中文主题" [--fps 30] [--zip] [--auto-install-whisper]
+ *   npm run captions -- "/完整路径/口播音频.mp3" "当期中文主题" [--fps 30] [--zip] [--auto-install-whisper]
  */
 import fs from 'node:fs';
 import os from 'node:os';
@@ -38,7 +38,7 @@ function parseCli(argv) {
     else if (!a.startsWith('--')) pos.push(a);
   }
   if (!pos[0]) {
-    console.error('用法：npm run prepare -- "/完整路径/音频或视频.mp3" "当期中文主题" [--fps 30] [--zip]');
+    console.error('用法：npm run captions -- "/完整路径/音频或视频.mp3" "当期中文主题" [--fps 30] [--zip]');
     process.exit(1);
   }
   return {

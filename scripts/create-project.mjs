@@ -49,4 +49,4 @@ console.log(`✓ 已初始化小滕风格模板 6.5 单期工程：${projectRoot
 console.log('下一步：');
 console.log(`  1) cd "${projectRoot}"`);
 console.log('  2) npm run setup');
-console.log('  3) npm run prepare -- "/路径/口播音频.mp3" "当期中文主题"');
+console.log('  3) npm run captions -- "/路径/口播音频.mp3" "当期中文主题"');

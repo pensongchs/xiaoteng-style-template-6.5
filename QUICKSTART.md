@@ -1,30 +1,17 @@
-# 1 分钟快速上手（小滕风格模板 6.5）
+# 小滕风格模板 6.5 快速上手
 
-## 方式 A：交给 Codex / Antigravity 全自动成片（推荐）
+## 安装或更新
 
-1. 克隆仓库到你的 Skills 目录（例如 Codex 为 `~/.codex/skills/xiaoteng-style-template-6-5`）。
-2. 打开新对话，直接发送你的 **1 个口播音频（或视频）文件**，说：
-   > 用 `$xiaoteng-style-template-6-5` 把这段音频做成 1080p 科普成片。
-3. AI 会自动建项 → 跑内置字幕 3.0 对轨 → 校对文字 → 按五材质与 20 款模块编写 `src/episode.json` → 现搜现下正放实景 → 合成 17 类抓耳音效与 5 阶配乐 → 抽帧审片 → 渲染输出 `-14 LUFS` 成片。
+复制下面的指令发给 Codex。
 
-## 方式 B：命令行手动验证模板安装
-
-```bash
-# 1. 在独立工作目录创建工程（不要在 Skill 仓库内直接渲染）
-node scripts/create-project.mjs ../my-episode-01
-cd ../my-episode-01
-
-# 2. 一键安装依赖与 4 款免费商用字体
-npm run setup
-
-# 3. 验证内置 18 秒多材质演示样片（含实录音效与母带限幅）
-npm run build:audio
-npm run plan:check -- --allow-demo
-npm run stills
-npm run render -- --allow-demo
-
-# 4. 换入你的真实口播音频开工！
-npm run prepare -- "/绝对路径/你的口播.mp3" "当期中文主题"
+```text
+请从 https://github.com/pensongchs/xiaoteng-style-template-6.5 安装或更新「小滕风格模板6.5」Skill，使用仓库根目录，安装目录名为 xiaoteng-style-template-6-5。只安装这一个 Skill，完成后告诉我结果并停止。不运行测试，不创建工程，不安装制作依赖，不下载模型，不生成或播放样片。
 ```
 
-更多细节请阅读 [SKILL.md](SKILL.md) 与 `references/` 下的 5 份专项手册。
+字幕 3.0 已内置，无需单独安装。制作依赖在收到当期素材后按需准备。
+
+## 每期只发一份音频
+
+选中「小滕风格模板6.5」，上传一份口播音频并发送。无需另发提示词、文案或字幕包。模板自动生成时间码字幕，校对后继续取材、编排和渲染，一次交付同名的 SRT 字幕和带字幕的 1080p MP4 成片。
+
+也可以发送含口播的视频。首次制作可能需要下载字体和语音识别模型。制作细节见 [SKILL.md](SKILL.md)。

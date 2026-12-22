@@ -310,7 +310,7 @@ export const EditorialStamp: React.FC<{
 
 /**
  * 满幅 1080p 正放实景背景层（严格 <Sequence from={startFrame - 6}> 防止中段/片尾视频冻结）
- * 支持无素材模式（src 为 "ambient:*" 时渲染暖炭建筑光影舞台，供安装样片验证）。
+ * 支持无素材模式（src 为 "ambient:*" 时渲染暖炭建筑光影舞台，供版式参考）。
  */
 export const FullBleedVisual: React.FC<{
   backdrop?: MediaBackdrop;

@@ -63,28 +63,33 @@
 
 ---
 
-## 快速安装与使用（Codex / Antigravity 通用）
+## 安装或更新
 
-```bash
-# 1. 克隆到 Codex Skills 目录（或其他兼容工具的 skills 目录）
-git clone https://github.com/pensongchs/xiaoteng-style-template-6.5.git ~/.codex/skills/xiaoteng-style-template-6-5
+复制下面的指令发给 Codex。
+
+```text
+请从 https://github.com/pensongchs/xiaoteng-style-template-6.5 安装或更新「小滕风格模板6.5」Skill，使用仓库根目录，安装目录名为 xiaoteng-style-template-6-5。只安装这一个 Skill，完成后告诉我结果并停止。不运行测试，不创建工程，不安装制作依赖，不下载模型，不生成或播放样片。
 ```
 
-随后在对话框里**直接上传 1 个口播音频文件**，触发 `$xiaoteng-style-template-6-5` 即可全自动成片！
+字幕 3.0 已内置，无需单独安装。制作依赖在收到当期素材后按需准备。
 
-### 核心工程命令速查
+## 每期制作
+
+选中「小滕风格模板6.5」，上传一份口播音频并发送。无需另发提示词、文案或字幕包。模板自动生成时间码字幕，校对后继续取材、编排和渲染，一次交付同名的 SRT 字幕和带字幕的 1080p MP4 成片。
+
+### 收到当期素材后使用的工程命令
 
 | 命令 | 作用 |
 |---|---|
 | `node <SKILL_ROOT>/scripts/create-project.mjs <工程目录>` | 在工作目录新建独立单期工程（不污染 Skill 目录） |
 | `npm run setup` | 自动安装依赖（优先复用 Codex 共享组）＋SHA256 下载 4 款免费商用字体＋检查 FFmpeg |
-| `npm run setup:whisper` | 预安装 Whisper.cpp 1.5.5 与 `small` 多语言模型（首次 `prepare` 也会自动触发） |
-| `npm run prepare -- "<音频路径>" "<中文主题>" [--zip]` | **内置字幕 3.0**：0ms 提取无损原声、计算逐帧音浪、输出 SRT/JSON/对齐信息与校对草稿 |
+| `npm run setup:whisper` | 预安装 Whisper.cpp 1.5.5 与 `small` 多语言模型（首次 `captions` 也会自动触发） |
+| `npm run captions -- "<音频路径>" "<中文主题>" [--zip]` | **内置字幕 3.0**：0ms 提取无损原声、计算逐帧音浪、输出 SRT/JSON/对齐信息与校对草稿 |
 | `npm run fetch:media` | 按 `work/media-plan.json` 现搜现下 1080p 正放实景视频与配图，自动生成目检接触表 |
 | `npm run build:audio` | 自动缓存并混音 **17 类抓耳实录音效 ＋ 5 阶录音室配乐**，峰值对齐 ±1 帧 |
 | `npm run plan:check` | 秒级 12 项自动化质检（节奏、材质多样性、字幕无标点与重点词、素材零重复与时长、违禁词） |
 | `npm run stills` | 为每一幕输出 1920×1080 审片关键帧与总览图 `preview/00_全片审片总览.jpg` |
-| `npm run render` | 先跑 `plan:check` → 渲染 1080p CRF18 → 无损源轨混音＋广播级真峰值限幅 → `ffprobe + ebur128` 验收 |
+| `npm run render` | 先跑 `plan:check` → 渲染 1080p CRF18 → 无损源轨混音＋广播级真峰值限幅 → `ffprobe + ebur128` 验收，导出同名 SRT 和 MP4 |
 
 ---
 
@@ -98,4 +103,4 @@ git clone https://github.com/pensongchs/xiaoteng-style-template-6.5.git ~/.codex
 - **字幕 3.0 与正放实景取材**：[references/字幕3.0与素材取材指南.md](references/字幕3.0与素材取材指南.md)
 - **Codex / 跨平台运行指南**：[references/跨工具运行指南_Codex.md](references/跨工具运行指南_Codex.md)
 
-> 仓库遵循干净打包原则：**不提交 `node_modules`、字体二进制、Whisper 模型、缓存音频、stock 视频或渲染成片**；全部运行依赖与免费商用资源均在 `npm run setup`、`npm run prepare`、`npm run build:audio` 时自动下载校验并本地缓存复用。
+> 仓库遵循干净打包原则：**不提交 `node_modules`、字体二进制、Whisper 模型、缓存音频、stock 视频或渲染成片**；全部运行依赖与免费商用资源均在 `npm run setup`、`npm run captions`、`npm run build:audio` 时自动下载校验并本地缓存复用。

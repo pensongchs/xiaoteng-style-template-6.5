@@ -10,13 +10,14 @@
  *
  * 用法：
  *   npm run render
- *   npm run render -- --out out/自定义文件名.mp4 [--allow-demo] [--concurrency 6]
+ *   npm run render -- --out out/自定义文件名.mp4 [--concurrency 6]
  */
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {execFileSync, spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
+import {finalSubtitles} from './final-subtitles.mjs';
 import {bundle} from '@remotion/bundler';
 import {renderMedia, selectComposition} from '@remotion/renderer';
 
@@ -25,14 +26,12 @@ const rootDir = path.resolve(__dirname, '..');
 
 function parseArgs(argv) {
   let outArg = null;
-  let allowDemo = false;
   let concurrency = Math.max(2, Math.min(6, Math.floor(os.cpus().length / 2)));
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] === '--out') outArg = argv[++i];
-    else if (argv[i] === '--allow-demo') allowDemo = true;
     else if (argv[i] === '--concurrency') concurrency = Number(argv[++i]) || concurrency;
   }
-  return {outArg, allowDemo, concurrency};
+  return {outArg, concurrency};
 }
 
 async function main() {
@@ -41,7 +40,6 @@ async function main() {
 
   // 1. Mandatory Plan Check Gate
   const checkArgs = [path.join(__dirname, 'plan-check.mjs'), '--render'];
-  if (opts.allowDemo) checkArgs.push('--allow-demo');
   const checkRes = spawnSync('node', checkArgs, {stdio: 'inherit'});
   if (checkRes.status !== 0) {
     console.error('✗ 渲染已中止：请先修正 plan:check 报错项。');
@@ -52,6 +50,9 @@ async function main() {
   fs.mkdirSync(outDir, {recursive: true});
   const safeId = (ep.episodeId || 'episode_6_5').replace(/[\\/:*?"<>|]/g, '_');
   const finalMp4 = opts.outArg ? path.resolve(opts.outArg) : path.join(outDir, `${safeId}.mp4`);
+  const finalSrt = path.join(path.dirname(finalMp4), path.parse(finalMp4).name + '.srt');
+  if (path.extname(finalMp4).toLowerCase() !== '.mp4') throw new Error('成片文件名须以 .mp4 结尾');
+  const subtitles = finalSubtitles(ep);
   fs.mkdirSync(path.dirname(finalMp4), {recursive: true});
 
   console.log('\n→ 正在打包 Remotion 工程...');
@@ -126,6 +127,8 @@ async function main() {
   const lufs = spawnSync('ffmpeg', ['-hide_banner', '-nostats', '-i', finalMp4, '-vn', '-af', 'ebur128=peak=true', '-f', 'null', '-'], {encoding: 'utf8'});
   const summaryLines = (lufs.stderr || '').split('\n').slice(-14).join('\n');
   console.log(summaryLines);
+  fs.writeFileSync(finalSrt, subtitles, 'utf8');
+  console.log('✓ 字幕已交付：' + finalSrt);
   console.log(`\n✓ 成片已交付：${finalMp4}`);
 }
 

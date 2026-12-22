@@ -1,14 +1,14 @@
 ---
 name: xiaoteng-style-template-6-5
-title: 小滕风格模板6.5
-version: 6.5.0
-description: 小滕风格模板6.5（实景融合风五材质杂志美学＋融合字幕3.0＋17类抓耳音效）。学员只需提供单个口播音频或视频文件，即可自动完成字幕3.0零漂移对轨、前1分钟2–4秒快节奏分镜、五材质（暖象牙/烟熏古铜/孔雀翡翠/暖炭黑曜石/朱砂漆红）20款声明式数据与编辑模块编排、100%正放零重复实景取材、17类抓耳实录音效与5阶录音室配乐混音，最终输出-14 LUFS广播级1080p成片。同时兼容 OpenAI Codex CLI 与 Antigravity。
+description: 小滕风格模板6.5（实景融合风五材质杂志美学＋融合字幕3.0＋17类抓耳音效）。学员只需提供单个口播音频或视频文件，即可自动完成字幕3.0零漂移对轨、前1分钟2–4秒快节奏分镜、五材质（暖象牙/烟熏古铜/孔雀翡翠/暖炭黑曜石/朱砂漆红）20款声明式数据与编辑模块编排、100%正放零重复实景取材、17类抓耳实录音效与5阶录音室配乐混音，一次交付独立 SRT 字幕和带字幕的 1080p MP4 成片。同时兼容 OpenAI Codex CLI 与 Antigravity。
 ---
 
 # 小滕风格模板 6.5（v6.5.0）
 
+**仅安装、部署或更新时**，只将本仓库根目录作为一个 Skill 安装到 `xiaoteng-style-template-6-5`。字幕 3.0 已内置。报告安装结果后立即结束，不运行测试、创建工程、安装制作依赖、下载模型、播放或渲染样片。以下制作步骤仅在收到当期口播素材后执行。
+
 > **核心定位**：源自实景融合风 V2 定版美学（《2027年楼市真实信号：12·7高层会议拆解》），把**五材质杂志级质感、前 1 分钟高频微节拍、无框/紧致数据与曲线可视化、17 类抓耳实录音效**以及**时间码字幕生成工具 3.0** 完整融为一体。  
-> **单音频即入口**：在本 Skill 启用的对话（Codex / Antigravity / 其他兼容 Agent）中，用户只需丢入 **1 个口播音频或视频文件**（无需额外提供文案稿、SRT、时间轴或提示词），AI 即可端到端交付风格完全一致的 1080p 成片。
+> **单音频即入口**：在本 Skill 启用的对话（Codex / Antigravity / 其他兼容 Agent）中，用户只需丢入 **1 个口播音频或视频文件**（无需额外提供文案稿、SRT、时间轴或提示词），自动拟定中文主题，完成字幕后直接继续制作，一次交付同名 SRT 字幕和带字幕的 1080p MP4 成片。
 
 ---
 
@@ -53,12 +53,12 @@ cd "<PROJECT_ROOT>"
 npm run setup
 ```
 - `npm run setup` 自动完成：优先复用 `~/.codex/shared-node-dependencies/ensure.mjs`（若无则 `npm install`）、按 `scripts/resources.json` 下载并 SHA256 校验 4 款免费商用字体（`HealthReg.ttf`、`HealthBold.ttf`、`PHBlack.woff2`、`JCSong.ttf`）、检测 `ffmpeg`/`ffprobe`。
-- 若本机尚未安装 Whisper.cpp，首次 `npm run prepare` 会自动通过 `@remotion/install-whisper-cpp` 下载 1.5.5 与 `small` 多语言模型到 `~/.cache/xiaoteng-template-6-5/whisper.cpp/`（也可提前执行 `npm run setup:whisper`）。
+- 若本机尚未安装 Whisper.cpp，首次 `npm run captions` 会自动通过 `@remotion/install-whisper-cpp` 下载 1.5.5 与 `small` 多语言模型到 `~/.cache/xiaoteng-template-6-5/whisper.cpp/`（也可提前执行 `npm run setup:whisper`）。
 
 ### 第 2 步：单音频一键对轨（内置字幕 3.0 引擎）
 收到用户的单个音频或视频文件（如 `口播.mp3` / `原片.MP4`）后，直接运行：
 ```bash
-npm run prepare -- "/绝对路径/口播音频.mp3" "当期中文主题"
+npm run captions -- "/绝对路径/口播音频.mp3" "当期中文主题"
 # 如需同步导出剪映可用的《时间码字幕包.zip》，追加 --zip
 ```
 自动产出：
@@ -75,7 +75,7 @@ npm run prepare -- "/绝对路径/口播音频.mp3" "当期中文主题"
 
 ### 第 4 步：按文案编排 `src/episode.json`（调用 20 款内置模块）
 阅读 [references/组件与模块目录.md](references/组件与模块目录.md) 与 [references/视觉与五材质规范.md](references/视觉与五材质规范.md)，将整期口播规划写入 `src/episode.json`：
-- 务必把 `isDemo` 设为 `false`，`fps` 保持 `30`，`totalFrames` **严格等于** `视频对齐信息.json` 中的 `composition.durationInFrames`；
+- 将 `audio.voiceoverSrc` 设为 `audio/voiceover.wav`，用校对后的 `captions` 同步画面和独立字幕。务必把 `isDemo` 设为 `false`，`fps` 保持 `30`，`totalFrames` **严格等于** `视频对齐信息.json` 中的 `composition.durationInFrames`；
 - 在 `brand` 中按当期主题填写 `tagline`、`openingBadge`（`name` 默认留空，不硬编码或展示个人账号 ID；片尾采用双栏杂志编辑布局：左栏预告与互动引导＋右栏烟熏古铜杂志核心结论卡，无卡通人物形象）；
 - 按文案逻辑挑选最贴切的模块组合（详见下表），保证前 60 秒每 2–4 秒一个触发节拍、全片五材质交替：
 
@@ -132,7 +132,7 @@ npm run render
 ```
 - 自动执行 `plan:check --render` → Remotion 1080p 30fps CRF 18 渲染 → 无损源轨 PCM 混音＋零自动增益真峰值限幅器封装（`+faststart`）→ 输出 `ffprobe` 与 `ebur128` 实测数据；
 - 核对成片指标：`1920×1080`、`30fps`、总帧数等于原声对齐帧数、综合响度 `-14.0 ± 0.8 LUFS`、真峰值 `≤ -0.8 dBFS` 零削波；
-- 向用户交付 `out/{期名}.mp4` 路径与质检报告，**如实区分内部技术检查与用户播放验收**。
+- 向用户同时交付 `out/{期名}.srt` 和 `out/{期名}.mp4` 两个链接与质检结果，**如实区分内部技术检查与用户播放验收**。
 
 ---
 

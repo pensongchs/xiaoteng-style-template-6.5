@@ -133,7 +133,7 @@ async function main() {
   if (wantWhisper) {
     await ensureWhisper();
   } else {
-    console.log('提示：首次运行 npm run prepare 时若本机无 Whisper.cpp，将自动引导或运行 npm run setup:whisper。');
+    console.log('提示：首次运行 npm run captions 时若本机无 Whisper.cpp，将自动引导或运行 npm run setup:whisper。');
   }
   console.log('=== 初始化完成 ===');
 }

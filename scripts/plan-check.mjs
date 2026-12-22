@@ -12,7 +12,6 @@ import {fileURLToPath} from 'node:url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
 const args = new Set(process.argv.slice(2));
-const allowDemo = args.has('--allow-demo');
 const forRender = args.has('--render');
 
 const VALID_SURFACES = new Set(['ivory', 'bronze', 'jade', 'obsidian', 'vermilion']);
@@ -48,8 +47,8 @@ const total = ep.totalFrames;
 if (ep.schemaVersion !== '6.5.0') fail('01-SCHEMA', `schemaVersion 须为 "6.5.0"，当前：${ep.schemaVersion}`);
 if (fps !== 30) fail('01-FPS', `固定 30fps，当前：${fps}`);
 if (!Number.isInteger(total) || total < 90) fail('01-TOTAL', `totalFrames 不合法：${total}`);
-if (forRender && ep.isDemo && !allowDemo) {
-  fail('01-DEMO', '当前 src/episode.json 仍是安装验证样片 (isDemo: true)，正式出片请先替换为真实口播规划并设 isDemo: false（如需验证渲染可加 --allow-demo）。');
+if (forRender && ep.isDemo) {
+  fail('01-DEMO', '当前仅有版式参考，请先使用当期口播、字幕和分镜完成正式配置。');
 }
 
 // 2. Subtitle 3.0 Alignment Clock Lock
@@ -242,7 +241,10 @@ for (const f of ['HealthReg.ttf', 'HealthBold.ttf', 'PHBlack.woff2', 'JCSong.ttf
 
 // 12. Render Audio Ready Check
 if (forRender) {
-  if (ep.audio?.voiceoverSrc && !fs.existsSync(path.join(rootDir, 'public', ep.audio.voiceoverSrc))) {
+  if (!captions.length) fail('06-SUB', '缺少当期字幕。');
+  if (!ep.audio?.voiceoverSrc) {
+    fail('12-VO', '请配置当期原声 audio.voiceoverSrc。');
+  } else if (!fs.existsSync(path.join(rootDir, 'public', ep.audio.voiceoverSrc))) {
     fail('12-VO', `缺少原声文件 public/${ep.audio.voiceoverSrc}`);
   }
   if (ep.audio?.musicSfxBedSrc && !fs.existsSync(path.join(rootDir, 'public', ep.audio.musicSfxBedSrc))) {
