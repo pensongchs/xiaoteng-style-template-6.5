@@ -4,6 +4,7 @@
  * -----------------------------------------------------------------
  * 渲染前自动拦截节奏拖沓、单调灰蓝框、字幕标点/缺重点词、素材重复、时长不足、违禁词与音效越界问题。
  */
+import {alignEpisode, readTiming} from './sync.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import {execFileSync} from 'node:child_process';
@@ -52,14 +53,11 @@ if (forRender && ep.isDemo) {
 }
 
 // 2. Subtitle 3.0 Alignment Clock Lock
-const subDir = path.join(rootDir, 'subtitles');
-if (fs.existsSync(subDir)) {
-  const alignFile = fs.readdirSync(subDir).find((f) => f.endsWith('视频对齐信息.json'));
-  if (alignFile && !ep.isDemo) {
-    const align = JSON.parse(fs.readFileSync(path.join(subDir, alignFile), 'utf8'));
-    if (align.composition?.durationInFrames && align.composition.durationInFrames !== total) {
-      fail('02-CLOCK', `episode.totalFrames (${total}) 与字幕 3.0 对齐信息 (${align.composition.durationInFrames}) 不一致，严禁裁切原声时长！`);
-    }
+if (!ep.isDemo) {
+  try {
+    alignEpisode(ep, readTiming(rootDir));
+  } catch (error) {
+    fail('02-CLOCK', error.message);
   }
 }
 
@@ -191,10 +189,12 @@ function checkMedia(bd, scene) {
   if (bd.kind === 'video') {
     try {
       const dur = Number(
-        execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'default=noprint_wrappers=1:nokey=1', full], {encoding: 'utf8'}).trim()
+        execFileSync('ffprobe', ['-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=duration', '-of', 'default=noprint_wrappers=1:nokey=1', full], {encoding: 'utf8'}).trim()
       );
-      const neededSec = (scene.endFrame - scene.startFrame + 12) / fps + (bd.startFromVideoFrame ?? 0) / fps;
-      if (dur + 0.3 < neededSec) {
+      if (!(dur > 0)) throw new Error('视频轨时长未知');
+      const tail = scene.outTransition && scene.outTransition !== 'none' ? 6 : 0;
+      const neededSec = (scene.endFrame - scene.startFrame + tail + (bd.startFromVideoFrame ?? 0)) / fps;
+      if (dur + 0.001 < neededSec) {
         fail('07-VID-SHORT', `场景 ${scene.id} 视频 public/${bd.src} 仅 ${dur.toFixed(1)}s，小于所需 ${neededSec.toFixed(1)}s（禁止倒放循环，请换更长正放素材或拆分镜头）。`);
       }
     } catch {

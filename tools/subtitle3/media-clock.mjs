@@ -8,9 +8,11 @@ export const rate = (value) => {
   return Number.isFinite(result) && result > 0 ? result : null;
 };
 const finite = (value) => value !== undefined && value !== null && value !== '' && Number.isFinite(Number(value)) ? Number(value) : null;
-export const sourceClock = (probe, requestedFps = null) => {
+export const sourceClock = (probe, requestedFps = null, streamIndex = null) => {
   const streams = probe.streams ?? [];
-  const audio = streams.find((s) => s.codec_type === 'audio');
+  const tracks = streams.filter((s) => s.codec_type === 'audio');
+  const audio = streamIndex === null ? tracks[0] : tracks.find(s => s.index === streamIndex);
+  if (!audio && streamIndex !== null) throw new Error(`指定的流 ${streamIndex} 不是有效音轨。可选音轨：${tracks.map(s => s.index).join(', ')}`);
   const video = streams.find((s) => s.codec_type === 'video' && !s.disposition?.attached_pic);
   if (!audio) throw new Error('输入文件没有音轨。');
   const starts = streams.map((s) => finite(s.start_time)).filter((v) => v !== null);
@@ -24,6 +26,7 @@ export const sourceClock = (probe, requestedFps = null) => {
   const fps = requestedFps ? rate(requestedFps) : (constantRate ? sourceFps : 30);
   if (!fps) throw new Error('目标帧率无效，可填写 30 或 30000/1001。');
   const warnings = [];
+  if (tracks.length > 1) warnings.push(`检测到多条音轨（流编号 ${tracks.map(t => t.index).join(', ')}）。字幕与原声统一使用流 ${audio.index}，请试听确认。可用 --audio-stream 指定口播流编号。`);
   if (!requestedFps && !constantRate) warnings.push('源文件为纯音频或无法确认恒定帧率，目标视频默认 30fps；可用 --fps 指定。');
   const frames = finite(video?.nb_frames);
   const sameRate = constantRate && Math.abs(fps - sourceFps) < 0.000001;

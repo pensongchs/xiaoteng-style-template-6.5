@@ -9,6 +9,7 @@
  * 4. 按 10ms RMS 包络自动找每条音效峰值并精准对齐动作帧（±1 帧）；
  * 5. 输出 public/audio/music_sfx_bed.wav 与 public/audio/audio-manifest.json，并自动把 voiceLevels 同步写入 src/episode.json。
  */
+import {alignEpisode, readTiming} from './sync.mjs';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -25,6 +26,7 @@ fs.mkdirSync(musicCacheDir, {recursive: true});
 
 const episodePath = path.join(rootDir, 'src/episode.json');
 const episode = JSON.parse(fs.readFileSync(episodePath, 'utf8'));
+if (!episode.isDemo) alignEpisode(episode, readTiming(rootDir));
 const FPS = episode.fps || 30;
 const TOTAL_FRAMES = episode.totalFrames;
 const SR = 48000;

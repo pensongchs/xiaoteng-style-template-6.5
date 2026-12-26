@@ -17,6 +17,8 @@ import os from 'node:os';
 import path from 'node:path';
 import {execFileSync, spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
+import {checkOutput} from './check-output.mjs';
+import {alignEpisode, readTiming} from './sync.mjs';
 import {finalSubtitles} from './final-subtitles.mjs';
 import {bundle} from '@remotion/bundler';
 import {renderMedia, selectComposition} from '@remotion/renderer';
@@ -62,72 +64,63 @@ async function main() {
   });
   const comp = await selectComposition({serveUrl, id: 'MainVideo'});
 
-  const rawMp4 = `${finalMp4}.raw.mp4`;
-  console.log(`→ 渲染 ${comp.durationInFrames} 帧 (${(comp.durationInFrames / comp.fps).toFixed(2)}s @ ${comp.fps}fps, concurrency=${opts.concurrency})...`);
+  if (comp.fps !== ep.fps || comp.durationInFrames !== ep.totalFrames) throw new Error('渲染工程与字幕时间轴不一致。');
+  const stage = fs.mkdtempSync(path.join(path.dirname(finalMp4), '.render-'));
+  const rawMp4 = path.join(stage, 'frames.mp4');
+  const checkedMp4 = path.join(stage, 'checked.mp4');
+  try {
+    console.log(`→ 渲染 ${comp.durationInFrames} 帧 (${(comp.durationInFrames / comp.fps).toFixed(2)}s @ ${comp.fps}fps, concurrency=${opts.concurrency})...`);
 
-  await renderMedia({
-    composition: comp,
-    serveUrl,
-    codec: 'h264',
-    crf: 18,
-    audioCodec: 'aac',
-    audioBitrate: '192k',
-    pixelFormat: 'yuv420p',
-    outputLocation: rawMp4,
-    concurrency: opts.concurrency,
-    onProgress: ({progress}) => {
-      const pct = Math.round(progress * 100);
-      if (pct % 10 === 0) process.stdout.write(`\r渲染进度: ${pct}%`);
-    },
-  });
-  console.log('\n✓ 视频帧渲染完成，开始广播级无损音频母带封装...');
+    await renderMedia({
+      composition: comp,
+      serveUrl,
+      codec: 'h264',
+      crf: 18,
+      muted: true,
+      pixelFormat: 'yuv420p',
+      outputLocation: rawMp4,
+      concurrency: opts.concurrency,
+      onProgress: ({progress}) => {
+        const pct = Math.round(progress * 100);
+        if (pct % 10 === 0) process.stdout.write(`\r渲染进度: ${pct}%`);
+      },
+    });
+    console.log('\n✓ 视频帧渲染完成，开始广播级无损音频母带封装...');
 
-  const voPath = ep.audio?.voiceoverSrc ? path.join(rootDir, 'public', ep.audio.voiceoverSrc) : null;
-  const bedPath = ep.audio?.musicSfxBedSrc ? path.join(rootDir, 'public', ep.audio.musicSfxBedSrc) : null;
-  const hasVo = Boolean(voPath && fs.existsSync(voPath));
-  const hasBed = Boolean(bedPath && fs.existsSync(bedPath));
-
-  if (hasVo && hasBed) {
+    const voPath = path.join(rootDir, 'public', ep.audio.voiceoverSrc);
+    const bedPath = ep.audio.musicSfxBedSrc && path.join(rootDir, 'public', ep.audio.musicSfxBedSrc);
+    const limit = 'alimiter=level=false:limit=0.86:attack=2:release=40:latency=1';
+    const mix = bedPath ? '[1:a:0][2:a:0]amix=inputs=2:duration=first:normalize=0,volume=-1.0dB,' : '[1:a:0]';
+    const samples = Math.round(ep.totalFrames * 48000 / ep.fps);
     execFileSync('ffmpeg', [
-      '-y', '-v', 'error',
-      '-i', rawMp4, '-i', voPath, '-i', bedPath,
-      '-map', '0:v:0',
-      '-filter_complex', '[1:a][2:a]amix=inputs=2:duration=first:normalize=0,volume=-1.0dB,alimiter=level=false:limit=0.86:attack=2:release=40[aout]',
-      '-map', '[aout]',
-      '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-ac', '2',
-      '-movflags', '+faststart',
-      finalMp4,
+      '-y', '-v', 'error', '-i', rawMp4, '-i', voPath, ...(bedPath ? ['-i', bedPath] : []),
+      '-filter_complex', mix + limit + ',apad=whole_len=' + samples + ',atrim=end_sample=' + samples + '[aout]',
+      '-map', '0:v:0', '-map', '[aout]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-ac', '2',
+      '-movflags', '+faststart', checkedMp4,
     ], {stdio: 'inherit'});
-  } else if (hasBed || hasVo) {
-    const singleAudio = hasVo ? voPath : bedPath;
-    execFileSync('ffmpeg', [
-      '-y', '-v', 'error',
-      '-i', rawMp4, '-i', singleAudio,
-      '-map', '0:v:0', '-map', '1:a:0',
-      '-af', 'alimiter=level=false:limit=0.86:attack=2:release=40',
-      '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-ac', '2',
-      '-movflags', '+faststart',
-      finalMp4,
-    ], {stdio: 'inherit'});
-  } else {
-    fs.renameSync(rawMp4, finalMp4);
+
+    alignEpisode(ep, readTiming(rootDir));
+    checkOutput(checkedMp4, voPath, ep);
+    console.log('\n=== 成片技术与响度验收 (ffprobe + ebur128) ===');
+    const probe = execFileSync('ffprobe', [
+      '-v', 'error',
+      '-show_entries', 'format=duration,size,bit_rate',
+      '-show_entries', 'stream=codec_type,codec_name,width,height,r_frame_rate,nb_frames,sample_rate,channels',
+      '-of', 'default=noprint_wrappers=1',
+      checkedMp4,
+    ], {encoding: 'utf8'});
+    console.log(probe.trim());
+
+    const lufs = spawnSync('ffmpeg', ['-hide_banner', '-nostats', '-i', checkedMp4, '-vn', '-af', 'ebur128=peak=true', '-f', 'null', '-'], {encoding: 'utf8'});
+    const summaryLines = (lufs.stderr || '').split('\n').slice(-14).join('\n');
+    console.log(summaryLines);
+    if (lufs.status !== 0) throw new Error('响度检测失败。');
+    fs.writeFileSync(path.join(stage, 'checked.srt'), subtitles, 'utf8');
+    fs.renameSync(checkedMp4, finalMp4);
+    fs.renameSync(path.join(stage, 'checked.srt'), finalSrt);
+  } finally {
+    fs.rmSync(stage, {recursive: true, force: true});
   }
-  if (fs.existsSync(rawMp4)) fs.rmSync(rawMp4, {force: true});
-
-  console.log('\n=== 成片技术与响度验收 (ffprobe + ebur128) ===');
-  const probe = execFileSync('ffprobe', [
-    '-v', 'error',
-    '-show_entries', 'format=duration,size,bit_rate',
-    '-show_entries', 'stream=codec_type,codec_name,width,height,r_frame_rate,nb_frames,sample_rate,channels',
-    '-of', 'default=noprint_wrappers=1',
-    finalMp4,
-  ], {encoding: 'utf8'});
-  console.log(probe.trim());
-
-  const lufs = spawnSync('ffmpeg', ['-hide_banner', '-nostats', '-i', finalMp4, '-vn', '-af', 'ebur128=peak=true', '-f', 'null', '-'], {encoding: 'utf8'});
-  const summaryLines = (lufs.stderr || '').split('\n').slice(-14).join('\n');
-  console.log(summaryLines);
-  fs.writeFileSync(finalSrt, subtitles, 'utf8');
   console.log('✓ 字幕已交付：' + finalSrt);
   console.log(`\n✓ 成片已交付：${finalMp4}`);
 }

@@ -1,5 +1,5 @@
 import React from 'react';
-import {AbsoluteFill, Img, OffthreadVideo, Sequence, spring, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
+import {AbsoluteFill, Freeze, Img, OffthreadVideo, Sequence, spring, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 import type {AccentTone, ImpactCue, MaterialSurface, MediaBackdrop, TransitionKind} from '../types/episode';
 
 export const TRANS_OVERLAP = 12;
@@ -309,7 +309,7 @@ export const EditorialStamp: React.FC<{
 };
 
 /**
- * 满幅 1080p 正放实景背景层（严格 <Sequence from={startFrame - 6}> 防止中段/片尾视频冻结）
+ * 满幅 1080p 正放实景背景层，转场预览保留首帧，正文从指定素材帧起播。
  * 支持无素材模式（src 为 "ambient:*" 时渲染暖炭建筑光影舞台，供版式参考）。
  */
 export const FullBleedVisual: React.FC<{
@@ -390,14 +390,16 @@ export const FullBleedVisual: React.FC<{
     );
   }
 
-  const seqFrom = Math.max(0, startFrame - 6);
+  const video = kind === 'video' && (
+    <Sequence from={startFrame} layout="none">
+      <OffthreadVideo src={staticFile(src)} startFrom={startFromVideoFrame} muted style={mediaStyle} />
+    </Sequence>
+  );
 
   return (
     <AbsoluteFill style={{overflow: 'hidden', opacity}}>
       {kind === 'video' ? (
-        <Sequence from={seqFrom} layout="none">
-          <OffthreadVideo src={staticFile(src)} startFrom={startFromVideoFrame} muted style={mediaStyle} />
-        </Sequence>
+        frame < startFrame ? <Freeze frame={startFrame}>{video}</Freeze> : video
       ) : (
         <Img src={staticFile(src)} style={mediaStyle} />
       )}

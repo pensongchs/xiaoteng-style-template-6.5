@@ -65,6 +65,7 @@ export interface ImpactCue {
 }
 
 export interface SfxEvent {
+  cue?: string;
   /** 全局帧号（峰值对齐 ±1 帧） */
   frame: number;
   cat: SfxCategory;
@@ -114,6 +115,7 @@ export interface BrandProfile {
 }
 
 export interface SceneBase {
+  sync?: Record<string, string>;
   id: string;
   /** 全局起始帧（含） */
   startFrame: number;
@@ -676,6 +678,7 @@ export type EpisodeScene =
   | IvoryMagazineOutroScene;
 
 export interface EpisodeBlueprint {
+  voiceHash?: string;
   schemaVersion: '6.5.0';
   episodeId: string;
   title: string;

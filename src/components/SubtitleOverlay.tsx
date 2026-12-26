@@ -19,7 +19,7 @@ export const SubtitleOverlay: React.FC<{
 
   const fadeIn = clamp01((frame - active.startFrame) / 4);
   const fadeOut = clamp01((active.endFrame - frame) / 4);
-  const opacity = Math.min(fadeIn, fadeOut);
+  const opacity = 0.7 + 0.3 * Math.min(fadeIn, fadeOut);
   const yOffset = (1 - fadeIn) * 6;
 
   const level = voiceLevels[Math.min(voiceLevels.length - 1, Math.max(0, frame))] ?? 0.35;

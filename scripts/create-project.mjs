@@ -22,6 +22,10 @@ if (projectRoot === skillRoot || projectRoot.startsWith(skillRoot + path.sep)) {
   process.exit(1);
 }
 
+if (fs.existsSync(path.join(projectRoot, 'src/episode.json'))) {
+  console.error('此目录已有单期工程，请直接续接，或在新的空目录中建立工程。');
+  process.exit(1);
+}
 fs.mkdirSync(projectRoot, {recursive: true});
 
 const copyItems = [
@@ -51,3 +55,4 @@ console.log('下一步：');
 console.log(`  1) cd "${projectRoot}"`);
 console.log('  2) npm run setup');
 console.log('  3) npm run captions -- "/路径/口播音频.mp3" "当期中文主题"');
+console.log('  4) 校对字幕，按句词标记编排分镜，运行 npm run align');

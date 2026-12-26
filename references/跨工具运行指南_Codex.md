@@ -43,7 +43,7 @@ Codex 将自动依次完成：
 1. `node ~/.codex/skills/xiaoteng-style-template-6-5/scripts/create-project.mjs ./episodes/本期主题`
 2. `cd ./episodes/本期主题 && npm run setup`（连接本地运行包并复用缓存字体）
 3. `npm run captions -- "<你的音频绝对路径>" "当期中文主题"`（自动跑通内置字幕 3.0 对轨、提取 0ms 原声与音浪包络）
-4. 自动阅读 `work/captions-draft.json`，校对同音字与合规词，按五材质交替与前 60 秒 2–4 秒微节拍编写 `src/episode.json`
+4. 自动阅读 `work/captions-draft.json`，校对同音字与合规词，按五材质交替与前 60 秒 2–4 秒微节拍用字幕 3.0 的句词编号编写 `src/episode.json`，运行 `npm run align`，根据 `work/shot-timing.json` 的台词与时长选镜
 5. 编写 `work/media-plan.json` 并运行 `npm run fetch:media` 现搜现下 100% 正放实景视频（有 ImageGen 时自动生成关键写实配图），目检 `work/media-contact-sheet.jpg`
 6. 运行 `npm run build:audio` 合成 17 类抓耳实录音效＋5 阶录音室配乐底床
 7. 运行 `npm run typecheck && npm run plan:check && npm run stills`，目检 `preview/` 确认零瑕疵

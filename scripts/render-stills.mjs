@@ -3,6 +3,7 @@
  * 小滕风格模板 6.5 · 全片关键帧审片生成器 (npm run stills)
  * 为 src/episode.json 的每一幕输出 1 张 1920x1080 稳态关键帧 JPEG，并自动拼出总览接触表 preview/00_全片审片总览.jpg。
  */
+import {alignEpisode, readTiming} from './sync.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import {execFileSync} from 'node:child_process';
@@ -13,6 +14,7 @@ import {renderStill, selectComposition} from '@remotion/renderer';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
 const ep = JSON.parse(fs.readFileSync(path.join(rootDir, 'src/episode.json'), 'utf8'));
+if (!ep.isDemo) alignEpisode(ep, readTiming(rootDir));
 const outDir = path.join(rootDir, 'preview');
 fs.rmSync(outDir, {recursive: true, force: true});
 fs.mkdirSync(outDir, {recursive: true});

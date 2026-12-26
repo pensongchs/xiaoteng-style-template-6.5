@@ -51,7 +51,7 @@ export const extractTimelineAudio = ({inputPath, wavPath, clock, ffmpeg = 'ffmpe
   return wav;
 };
 
-export const transcribe = ({inputPath, name, outputDir, fps, zip = false, ffmpeg = 'ffmpeg', ffprobe = 'ffprobe', whisperExecutable, modelPath, modelPreset = 'small'}) => {
+export const transcribe = ({inputPath, name, outputDir, fps, zip = false, ffmpeg = 'ffmpeg', ffprobe = 'ffprobe', whisperExecutable, modelPath, modelPreset = 'small', streamIndex = null}) => {
   if (!fs.existsSync(inputPath) || !fs.statSync(inputPath).isFile()) throw new Error(`找不到输入文件：${inputPath}`);
   const safeName = resolveDeliveryTheme(name, inputPath);
   const zipPython = zip ? resolveZipPython() : null;
@@ -59,7 +59,7 @@ export const transcribe = ({inputPath, name, outputDir, fps, zip = false, ffmpeg
   for (const file of [whisperExecutable, modelPath]) if (!file || !fs.existsSync(file)) throw new Error(`缺少现有转写依赖：${file}`);
   for (const command of [ffmpeg, ffprobe]) execute(command, ['-version'], {stdio: 'ignore'});
   const probe = JSON.parse(execFileSync(ffprobe, ['-v', 'error', '-show_format', '-show_streams', '-of', 'json', inputPath], {encoding: 'utf8'}));
-  const clock = sourceClock(probe, fps);
+  const clock = sourceClock(probe, fps, streamIndex);
   const dest = path.resolve(outputDir || path.join(path.dirname(inputPath), '字幕文件'));
   const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'subtitle-timecode-v2-'));
   try {
@@ -70,6 +70,7 @@ export const transcribe = ({inputPath, name, outputDir, fps, zip = false, ffmpeg
     const silences = parseSilences(silence.stderr, clock.durationMs);
     const chunks = planChunks(clock.durationMs, silences);
     const results = [];
+    let silentSegments = 0;
     for (const [i, chunk] of chunks.entries()) {
       console.log(`正在识别 ${i + 1}/${chunks.length} 段：${chunk.startMs}–${chunk.endMs}ms…`);
       const chunkWav = path.join(tempDir, `chunk-${i}.wav`), prefix = path.join(tempDir, `chunk-${i}`);
@@ -78,12 +79,25 @@ export const transcribe = ({inputPath, name, outputDir, fps, zip = false, ffmpeg
         '--prompt', '以下是简体中文逐字稿。', '-ojf', '-of', prefix, '-ng'], {cwd: tempDir, encoding: 'utf8'});
       fs.writeFileSync(`${prefix}.log`, `${recognition.stdout || ''}\n${recognition.stderr || ''}`);
       const raw = parseWhisperBytes(fs.readFileSync(`${prefix}.json`));
+      // 仅剔除整段 PCM 样本全部为零的误识别。保留静音时长和所有非零的低音量段。
+      const beforeFilter = (raw.transcription ?? []).length;
+      raw.transcription = (raw.transcription ?? []).filter(({offsets}) => {
+        if (!offsets) return true;
+        const a = chunk.startMs + offsets.from, b = chunk.startMs + offsets.to;
+        if (b <= a || a < chunk.startMs || b > chunk.endMs) return true;
+        if (wav.data.subarray(Math.round(a * 16) * 2, Math.round(b * 16) * 2).some(byte => byte !== 0)) return true;
+        silentSegments++;
+        return false;
+      });
+      if (!raw.transcription.length && (beforeFilter > 0 || !wav.data.subarray(Math.round(chunk.startMs * 16) * 2, Math.round(chunk.endMs * 16) * 2).some(Boolean))) continue;
       const localSilences = silences.filter((s) => s.endMs > chunk.startMs && s.startMs < chunk.endMs)
         .map((s) => ({startMs: Math.max(0, s.startMs - chunk.startMs), endMs: Math.min(chunk.endMs, s.endMs) - chunk.startMs}));
       const local = buildTimeline({raw, durationMs: chunk.endMs - chunk.startMs, silences: localSilences});
       results.push(shiftTimeline(local, chunk.startMs));
     }
-    const captions = results.flatMap((r) => r.captions), fineCaptions = results.flatMap((r) => r.fineCaptions);
+    if (!results.length) throw new Error('识别区间内没有声音，请核对口播音轨。');
+    if (silentSegments) clock.warnings.push(`已排除 ${silentSegments} 段完全落在数字静音中的识别结果，请核对原声。`);
+    const captions = results.flatMap(r => r.captions), fineCaptions = results.flatMap(r => r.fineCaptions);
     const warnings = [...new Set([...clock.warnings, ...results.flatMap((r) => r.report.warnings)])];
     for (const [i, c] of captions.entries()) {
       if (c.startMs < 0 || c.endMs > clock.durationMs || c.endMs <= c.startMs || (i && c.startMs < captions[i - 1].endMs)) throw new Error(`第 ${i + 1} 句没有正确映射回源时间线。`);
@@ -113,12 +127,11 @@ export const transcribe = ({inputPath, name, outputDir, fps, zip = false, ffmpeg
     const deliveryPaths = [];
     if (zip) {
       deliveryPaths.push(writeSubtitleZip(path.join(dest, `${safeName}_时间码字幕包.zip`), files, zipPython));
-    } else {
-      for (const [file, content] of files) {
-        const deliveryPath = path.join(dest, `${safeName}_${file}`);
-        fs.writeFileSync(deliveryPath, content, 'utf8');
-        deliveryPaths.push(deliveryPath);
-      }
+    }
+    for (const [file, content] of files) {
+      const deliveryPath = path.join(dest, `${safeName}_${file}`);
+      fs.writeFileSync(deliveryPath, content, 'utf8');
+      deliveryPaths.push(deliveryPath);
     }
     console.log(`完成：${captions.length} 条字幕，${fineCaptions.length} 个词元，完整时间线 ${clock.durationMs}ms。`);
     for (const deliveryPath of deliveryPaths) console.log(deliveryPath);

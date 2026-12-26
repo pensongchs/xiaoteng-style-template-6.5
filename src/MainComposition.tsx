@@ -108,7 +108,9 @@ export const MainComposition: React.FC = () => {
 
       {/* Render active scenes with smooth transition overlap */}
       {episode.scenes.map((scene) => {
-        if (frame < scene.startFrame - half - 2 || frame > scene.endFrame + half + 2) return null;
+        const enter = scene.inTransition && scene.inTransition !== 'none' ? half : 0;
+        const exit = scene.outTransition && scene.outTransition !== 'none' ? half : 0;
+        if (frame < scene.startFrame - enter || frame >= scene.endFrame + exit) return null;
         return (
           <React.Fragment key={scene.id}>
             {renderSceneModule(scene)}
