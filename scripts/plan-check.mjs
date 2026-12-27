@@ -7,7 +7,7 @@
 import {alignEpisode, readTiming} from './sync.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
-import {execFileSync} from 'node:child_process';
+import {checkReview} from './media-check.mjs';
 import {fileURLToPath} from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -168,44 +168,13 @@ for (const c of captions) {
 }
 
 // 7. Media Readiness, Zero-Repeat & Forward-Only Duration Check
-const usedMedia = new Map();
-function checkMedia(bd, scene) {
-  if (!bd || !bd.src || bd.src.startsWith('ambient:')) {
-    if (!ep.isDemo && (!bd || bd.src.startsWith('ambient:'))) {
-      warn('07-AMBIENT', `正式成片场景 ${scene.id} 使用了占位渐变背景 (${bd?.src ?? 'none'})，建议替换为高清实景视频或定制摄影图。`);
-    }
-    return;
+if (!ep.isDemo) {
+  try {
+    const jobs = checkReview(rootDir, ep);
+    console.log('素材分工', ...['video', 'image', 'mg'].map(k=>k+' '+jobs.filter(j=>j.kind===k).length));
+  } catch (e) {
+    fail('07-MEDIA', e.message);
   }
-  const full = path.join(rootDir, 'public', bd.src);
-  if (!fs.existsSync(full)) {
-    fail('07-MISSING', `场景 ${scene.id} 引用素材不存在：public/${bd.src}`);
-    return;
-  }
-  if (usedMedia.has(bd.src)) {
-    fail('07-REPEAT', `素材 public/${bd.src} 在 ${usedMedia.get(bd.src)} 与 ${scene.id} 重复使用！模板 6.5 要求全片实景素材零重复。`);
-  } else {
-    usedMedia.set(bd.src, scene.id);
-  }
-  if (bd.kind === 'video') {
-    try {
-      const dur = Number(
-        execFileSync('ffprobe', ['-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=duration', '-of', 'default=noprint_wrappers=1:nokey=1', full], {encoding: 'utf8'}).trim()
-      );
-      if (!(dur > 0)) throw new Error('视频轨时长未知');
-      const tail = scene.outTransition && scene.outTransition !== 'none' ? 6 : 0;
-      const neededSec = (scene.endFrame - scene.startFrame + tail + (bd.startFromVideoFrame ?? 0)) / fps;
-      if (dur + 0.001 < neededSec) {
-        fail('07-VID-SHORT', `场景 ${scene.id} 视频 public/${bd.src} 仅 ${dur.toFixed(1)}s，小于所需 ${neededSec.toFixed(1)}s（禁止倒放循环，请换更长正放素材或拆分镜头）。`);
-      }
-    } catch {
-      warn('07-PROBE', `无法用 ffprobe 检查视频时长：public/${bd.src}`);
-    }
-  }
-}
-for (const s of scenes) {
-  if (s.backdrop) checkMedia(s.backdrop, s);
-  if (s.props?.leftBackdrop) checkMedia(s.props.leftBackdrop, s);
-  if (s.props?.rightBackdrop) checkMedia(s.props.rightBackdrop, s);
 }
 
 // 8. SFX Catalog & Density Check

@@ -1,3 +1,4 @@
+import {planMedia, slots} from './media-plan.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -16,16 +17,19 @@ try {
   }
   alignEpisode(ep, timing, true);
   ep.voiceLevels = JSON.parse(fs.readFileSync(path.join(root, 'work/voice-levels.json'), 'utf8'));
+  const items = planMedia(ep);
+  fs.writeFileSync(path.join(root, 'work/media-tasks.json'), JSON.stringify({items}, null, 2));
   const shots = ep.scenes.map(s => ({
     scene: s.id, startFrame: s.startFrame, endFrame: s.endFrame,
     durationFrames: s.endFrame - s.startFrame, cues: s.sync,
     lines: ep.captions.filter(c => c.endFrame > s.startFrame && c.startFrame < s.endFrame)
       .map(c => ({id: c.id, text: c.text})),
-    media: [s.backdrop, s.props?.leftBackdrop, s.props?.rightBackdrop].filter(Boolean).map(m => m.src),
+    media: slots(s).map(([obj,key]) => obj[key].src),
   }));
   fs.writeFileSync(path.join(root, 'work/shot-timing.json'), JSON.stringify(shots, null, 2));
   fs.writeFileSync(file + '.tmp', JSON.stringify(ep, null, 2) + '\n');
   fs.renameSync(file + '.tmp', file);
+  console.log('work/media-tasks.json 取材分工', ...['video','image','mg'].map(k=>k+' '+items.filter(j=>j.kind===k).length));
   console.log(`字幕 3.0 已匹配 ${ep.captions.length} 句、${ep.scenes.length} 幕、${ep.totalFrames} 帧。`);
 } catch (err) {
   console.error('对轨失败：' + err.message);

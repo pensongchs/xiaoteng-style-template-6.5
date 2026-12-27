@@ -22,6 +22,7 @@ import {
   FONT_SANS,
   FONT_SERIF,
   FullBleedVisual,
+  ImageCallouts,
   MATERIAL_STYLES,
   MaterialCard,
   PALETTE,
@@ -673,7 +674,8 @@ export const RenderKineticStatement: React.FC<{scene: KineticStatementScene}> = 
           alignItems: 'center',
           justifyContent: 'center',
           zIndex: 36,
-          paddingBottom: 56,
+          paddingBottom: props.callouts?.length ? 0 : 56,
+          ...(props.callouts?.length ? {justifyContent: 'flex-start', paddingTop: 105} : {}),
         }}
       >
         {props.eyebrow && (
@@ -684,7 +686,7 @@ export const RenderKineticStatement: React.FC<{scene: KineticStatementScene}> = 
         <div
           style={{
             fontFamily: FONT_SERIF,
-            fontSize: 102,
+            fontSize: props.callouts?.length ? 62 : 102,
             color: PALETTE.white,
             letterSpacing: '0.05em',
             lineHeight: 1.12,
@@ -717,6 +719,7 @@ export const RenderKineticStatement: React.FC<{scene: KineticStatementScene}> = 
           </div>
         )}
       </div>
+      <ImageCallouts marks={props.callouts} endFrame={endFrame} />
     </SceneTransitionRig>
   );
 };

@@ -1027,3 +1027,32 @@ export const ArchPlate: React.FC<{
     </div>
   );
 };
+
+/** 坐标基于最终裁切后的 1920×1080 画面，标线与标签跟随分镜一起过渡。 */
+export const ImageCallouts: React.FC<{marks?: import('../types/episode').ImageCallout[]; endFrame: number}> = ({marks,endFrame}) => {
+  const frame=useCurrentFrame();
+  if (!marks?.length) return null;
+  return (
+    <svg width={1920} height={1080} style={{position:'absolute',inset:0,zIndex:42,pointerEvents:'none'}}>
+      {marks.map(({at,outAt,x,y,labelX,labelY,label},i)=>{
+        const t=frame-at;
+        const opacity=clamp01((t+1)/4)*clamp01(((outAt??endFrame)-frame)/5);
+        if (!opacity) return null;
+        const draw=easeInOutCubic(clamp01(t/10));
+        const reveal=clamp01((t-6)/5);
+        const w=label.length*36+56;
+        const accent='#FFDC90';
+        return <g key={i} opacity={opacity} style={{filter:'drop-shadow(0 3px 6px rgba(0,0,0,.5))'}}>
+          <path d={`M ${x} ${y} L ${x+(labelX-x)*0.6} ${labelY} H ${labelX}`} pathLength="1"
+            stroke={accent} strokeWidth="3" strokeDasharray="1" strokeDashoffset={1-draw} fill="none"/>
+          <circle cx={x} cy={y} r={12+6*draw} stroke={accent} strokeWidth="3" fill="#181612" fillOpacity={0.45}/>
+          <circle cx={x} cy={y} r={6} fill={accent}/>
+          <g opacity={reveal} transform={`translate(${labelX} ${labelY+8*(1-reveal)})`}>
+            <rect x={-w/2} y={-33} width={w} height={66} rx={5} fill="#181713" stroke={accent} strokeWidth="2"/>
+            <text y={12} textAnchor="middle" fill="#FFF5DF" fontFamily={FONT_SANS} fontSize={34} fontWeight={700}>{label}</text>
+          </g>
+        </g>;
+      })}
+    </svg>
+  );
+};

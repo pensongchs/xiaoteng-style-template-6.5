@@ -47,6 +47,14 @@ async function main() {
       imageFormat: 'jpeg',
       jpegQuality: 90,
     });
+    // 标注可能在本幕常规审片帧之前退场，另外抽取成线后的画面。
+    const marks = s.props?.callouts ?? [];
+    const markFrames = new Set(marks.map(m => Math.min(m.at + 12, (m.outAt ?? s.endFrame) - 5)));
+    for (const markFrame of markFrames) {
+      if (markFrame === frame) continue;
+      const output = path.join(outDir, String(i + 1).padStart(2, '0') + '_标图_f' + markFrame + '.jpg');
+      await renderStill({composition: comp, serveUrl, frame: markFrame, output, imageFormat: 'jpeg', jpegQuality: 90});
+    }
     const thumb = path.join(thumbsDir, `${String(i + 1).padStart(2, '0')}.jpg`);
     execFileSync('ffmpeg', ['-y', '-v', 'error', '-i', dst, '-vf', 'scale=640:360', '-q:v', '3', thumb]);
     console.log(`✓ [${i + 1}/${ep.scenes.length}] ${fileName}`);

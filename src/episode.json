@@ -70,7 +70,8 @@
       "primarySurface": "bronze",
       "subtitleTone": "gold",
       "impacts": [{"at": 94, "power": 14, "dur": 12}],
-      "backdrop": {"src": "ambient:duskGold", "kind": "image", "scrim": "balancedCenter"},
+      "mediaRole": "video",
+      "backdrop": {"src": "ambient:duskGold", "kind": "video", "scrim": "balancedCenter"},
       "props": {
         "titleBeats": [
           {
@@ -113,7 +114,7 @@
       "primarySurface": "obsidian",
       "subtitleTone": "jade",
       "impacts": [{"at": 225, "power": 12, "dur": 10}],
-      "backdrop": {"src": "ambient:warmCharcoal", "kind": "image"},
+      "backdrop": {"src": "ambient:warmCharcoal", "kind": "mg"},
       "props": {
         "titleBeforeTwist": "核心数据：正负双向对比演示",
         "accentBeforeTwist": "双向对比",
@@ -148,7 +149,7 @@
       "outTransition": "opticalZoomOut",
       "primarySurface": "ivory",
       "subtitleTone": "vermilion",
-      "backdrop": {"src": "ambient:emeraldNight", "kind": "image"},
+      "backdrop": {"src": "ambient:emeraldNight", "kind": "mg"},
       "props": {
         "title": "暖象牙纸卡：三阶变化清晰呈现",
         "accentWord": "三阶变化",
@@ -172,7 +173,7 @@
       "primarySurface": "ivory",
       "lightSubtitle": true,
       "subtitleTone": "vermilion",
-      "backdrop": {"src": "ambient:lightIvory", "kind": "image", "scrim": "lightOutro"},
+      "backdrop": {"src": "ambient:lightIvory", "kind": "mg", "scrim": "lightOutro"},
       "props": {
         "kicker": "NEXT · 持续追踪关键信号",
         "title": "单音频直出杂志级科普成片",

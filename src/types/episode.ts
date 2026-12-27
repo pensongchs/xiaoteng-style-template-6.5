@@ -42,7 +42,7 @@ export type SfxCategory =
 export interface MediaBackdrop {
   /** 相对 public/ 的路径，例如 "video/v_01_skyline.mp4" 或 "images/img_renewal.jpg" */
   src: string;
-  kind: 'video' | 'image';
+  kind: 'video' | 'image' | 'mg';
   zoomFrom?: number;
   zoomTo?: number;
   panXFrom?: number;
@@ -131,6 +131,9 @@ export interface SceneBase {
   subtitleTone?: AccentTone;
   impacts?: ImpactCue[];
   /** 主实景背景（双屏模块可省略，改用模块自带 leftBackdrop/rightBackdrop） */
+  mediaRole?: 'auto' | 'video' | 'image' | 'mg';
+  mediaTopic?: 'city' | 'home' | 'office' | 'building' | 'road' | 'night';
+  imageBrief?: string;
   backdrop?: MediaBackdrop;
   /** 审片抽帧偏移（相对 startFrame 的帧数，默认自动取 68% 稳态帧） */
   previewAtFrame?: number;
@@ -290,10 +293,22 @@ export interface ArchiveDiffScene extends SceneBase {
   };
 }
 
+/** 在实际成片坐标上标注图片。 */
+export interface ImageCallout {
+  at: number;
+  outAt?: number;
+  x: number;
+  y: number;
+  labelX: number;
+  labelY: number;
+  label: string;
+}
+
 /** 04. 无框动感大字爆点快切（2–4 秒转折桥接，零方框） */
 export interface KineticStatementScene extends SceneBase {
   module: 'kineticStatement';
   props: {
+    callouts?: ImageCallout[];
     eyebrow?: string;
     bigLine1: string;
     bigLine2?: string;
@@ -404,6 +419,7 @@ export interface DivergingBar3DScene extends SceneBase {
 export interface SplitPhotoDuelScene extends SceneBase {
   module: 'splitPhotoDuel';
   props: {
+    callouts?: ImageCallout[];
     leftBackdrop: MediaBackdrop;
     rightBackdrop: MediaBackdrop;
     leftHeader: {at: number; title: string; badge: string; surface?: MaterialSurface};

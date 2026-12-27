@@ -23,6 +23,7 @@ import {
   FONT_SANS,
   FONT_SERIF,
   FullBleedVisual,
+  ImageCallouts,
   MATERIAL_STYLES,
   MaterialCard,
   PALETTE,
@@ -84,7 +85,7 @@ export const RenderSplitPhotoDuel: React.FC<{scene: SplitPhotoDuelScene}> = ({sc
           accent={PALETTE.vermilionBright}
           fontSize={26}
         />
-        <div style={{fontFamily: FONT_SERIF, fontSize: 60, color: PALETTE.white, marginTop: 14, textShadow: '0 4px 16px rgba(0,0,0,0.72)'}}>
+        <div style={{opacity: easeOutQuart(clamp01((frame - props.leftHeader.at) / 8)), fontFamily: FONT_SERIF, fontSize: 60, color: PALETTE.white, marginTop: 14, textShadow: '0 4px 16px rgba(0,0,0,0.72)'}}>
           {props.leftHeader.title}
         </div>
       </div>
@@ -100,7 +101,7 @@ export const RenderSplitPhotoDuel: React.FC<{scene: SplitPhotoDuelScene}> = ({sc
           accent={PALETTE.jadeBright}
           fontSize={26}
         />
-        <div style={{fontFamily: FONT_SERIF, fontSize: 60, color: PALETTE.white, marginTop: 14, textShadow: '0 4px 16px rgba(0,0,0,0.72)'}}>
+        <div style={{opacity: easeOutQuart(clamp01((frame - props.rightHeader.at) / 8)), fontFamily: FONT_SERIF, fontSize: 60, color: PALETTE.white, marginTop: 14, textShadow: '0 4px 16px rgba(0,0,0,0.72)'}}>
           {props.rightHeader.title}
         </div>
       </div>
@@ -152,6 +153,7 @@ export const RenderSplitPhotoDuel: React.FC<{scene: SplitPhotoDuelScene}> = ({sc
           />
         </div>
       )}
+      <ImageCallouts marks={props.callouts} endFrame={endFrame} />
     </SceneTransitionRig>
   );
 };

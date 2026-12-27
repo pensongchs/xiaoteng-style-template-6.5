@@ -56,3 +56,4 @@ console.log(`  1) cd "${projectRoot}"`);
 console.log('  2) npm run setup');
 console.log('  3) npm run captions -- "/路径/口播音频.mp3" "当期中文主题"');
 console.log('  4) 校对字幕，按句词标记编排分镜，运行 npm run align');
+console.log('  5) 按 work/media-tasks.json 生成重点配图，npm run fetch:media，目检后 npm run media:approve');
