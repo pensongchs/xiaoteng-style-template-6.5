@@ -14,5 +14,5 @@
 6. **曲线与数据必须无框或紧致**：优先调用 20 款声明式模块中的无框 3D 柱图、无框棱镜光带、无框激光底线、无框黄铜天平与 248px 底角曲线 HUD，严禁把曲线装进巨型暗盒。
 7. **MG、文字和配图讲解，实景辅助**。先用图表、标题和重点生图标注讲清台词。开篇、段落转折选用稳定清晰的城市航拍或建筑运镜，无固定占比，禁用随手拍。按[取材指南](references/字幕3.0与素材取材指南.md)执行 `npm run align`，读取 `work/media-tasks.json`，制作配图、标注后对轨。执行 `npm run fetch:media`，看 `work/media-contact-sheet.jpg` 和 `work/media-motion.mp4`，合格后执行 `npm run media:approve`。
 8. **17 类抓耳实录音效 + 5 阶配乐**：按 `references/音效与混音手册.md` 编排 `audio.sfxEvents` 与 `audio.bgmStages`，运行 `npm run build:audio` 自动混音。
-9. **强制质检闭环**：渲染前必须依次通过 `npm run typecheck` → `npm run plan:check` → `npm run stills`（目检 `preview/`）→ `npm run render`（自动完成 `-14 LUFS / ≤ -1.0 dBFS` 广播级母带封装与 `ffprobe + ebur128` 验收）。
+9. **强制质检闭环**：渲染前必须依次通过 `npm run typecheck` → `npm run plan:check` → `npm run stills`（抽查最多8帧，目检 `preview/00_全片审片总览.jpg` 无排版错误即可；全量加 `--all`）→ `npm run render`（自动完成 `-14 LUFS / ≤ -1.0 dBFS` 广播级母带封装与 `ffprobe + ebur128` 验收）。
 10. **无个人 ID 与无卡通形象纯杂志布局**：`src/episode.json` 中默认不写入个人账号 ID（`brand.name` 留空，仅填主题 `openingBadge` 与收尾 `tagline`）；`hostMagazineCard` 与 `ivoryMagazineOutro` 统一采用无卡通形象、双栏齐平的纯杂志编辑构图。

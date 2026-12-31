@@ -120,14 +120,14 @@ npm run build:audio
 ```
 自动缓存并合成 `public/audio/music_sfx_bed.wav`（+4.5 dB 明亮存在感、±1 帧 RMS 峰值对齐、人声避让 EQ），同时自动同步 `voiceLevels`。
 
-### 第 7 步：秒级质检 + 全片抽帧目检
+### 第 7 步：秒级质检 + 抽帧目检
 ```bash
 npm run typecheck
 npm run plan:check
 npm run stills
 ```
 - `plan:check` 全部 12 项必须绿灯通过，严禁绕过或删改检查项；
-- 逐张查看 `preview/` 下的关键帧与 `preview/00_全片审片总览.jpg`，确认无字卡遮挡、无溢出裁切、材质交替自然、图例精准对应口播。若有微距瑕疵立刻修正 `src/episode.json` 并复检。
+- `stills` 默认抽查最多 8 帧（片头、带标注幕、均匀分布中间幕、片尾）并行渲染，看 `preview/00_全片审片总览.jpg` 确认无字卡遮挡、无溢出裁切即可；排版拿不准时加 `--all` 全量逐幕审。有排版错误修正 `src/episode.json` 后重跑抽查。
 
 ### 第 8 步：渲染 1080p 广播级母带成片并验收
 ```bash

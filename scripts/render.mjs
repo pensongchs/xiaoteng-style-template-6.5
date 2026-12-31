@@ -28,7 +28,7 @@ const rootDir = path.resolve(__dirname, '..');
 
 function parseArgs(argv) {
   let outArg = null;
-  let concurrency = Math.max(2, Math.min(6, Math.floor(os.cpus().length / 2)));
+  let concurrency = Math.max(2, Math.min(12, os.cpus().length - 2));
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] === '--out') outArg = argv[++i];
     else if (argv[i] === '--concurrency') concurrency = Number(argv[++i]) || concurrency;
@@ -76,6 +76,7 @@ async function main() {
       serveUrl,
       codec: 'h264',
       crf: 18,
+      x264Preset: 'veryfast',
       muted: true,
       pixelFormat: 'yuv420p',
       outputLocation: rawMp4,
